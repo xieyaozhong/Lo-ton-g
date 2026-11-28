@@ -1,6 +1,6 @@
 {
   "schema": 5,
-  "generated_at": "2026-11-28T20:24:25+08:00",
+  "generated_at": "2026-11-29T04:25:16+08:00",
   "target_date": "2026-11-27",
   "typhoons": [],
   "jma_updated_at": "2026-11-11T14:57:20+08:00",
@@ -507,353 +507,15 @@
   "disclaimer": "官方停班停課以行政院人事行政總處及各地方政府公告為準；推估指數僅依公開風雨預報、法規參考門檻與颱風距離產生，不代表政府決策或統計機率。",
   "holiday_outlook": {
     "model": "heuristic-v1",
-    "updated_at": "2026-11-28T20:24:22+08:00",
+    "updated_at": "2026-11-29T04:25:11+08:00",
     "days": [
       {
-        "date": "2026-11-29",
+        "date": "2026-11-30",
         "day_offset": 1,
         "counties": [
           {
-            "county": "澎湖縣",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 85,
-            "likelihood_pct": 96,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 58.9,
-              "gust_kmh": 77.4
-            },
-            "closest_track_km": null,
-            "reasons": [
-              "陣風達強風區間",
-              "平均風接近／達7級門檻"
-            ]
-          },
-          {
-            "county": "新竹縣",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 40,
-            "likelihood_pct": 24,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 37.8,
-              "gust_kmh": 81.7
-            },
-            "closest_track_km": null,
-            "reasons": [
-              "陣風達強風區間"
-            ]
-          },
-          {
-            "county": "新竹市",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 24,
-            "likelihood_pct": 6,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 33.1,
-              "gust_kmh": 67.0
-            },
-            "closest_track_km": null,
-            "reasons": [
-              "陣風明顯增強"
-            ]
-          },
-          {
-            "county": "桃園市",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 24,
-            "likelihood_pct": 6,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 28.5,
-              "gust_kmh": 63.4
-            },
-            "closest_track_km": null,
-            "reasons": [
-              "陣風明顯增強"
-            ]
-          },
-          {
-            "county": "苗栗縣",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 24,
-            "likelihood_pct": 6,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 28.5,
-              "gust_kmh": 64.1
-            },
-            "closest_track_km": null,
-            "reasons": [
-              "陣風明顯增強"
-            ]
-          },
-          {
-            "county": "連江縣",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 24,
-            "likelihood_pct": 6,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 39.2,
-              "gust_kmh": 51.5
-            },
-            "closest_track_km": null,
-            "reasons": [
-              "平均風偏強"
-            ]
-          },
-          {
-            "county": "金門縣",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 24,
-            "likelihood_pct": 6,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 36.8,
-              "gust_kmh": 73.4
-            },
-            "closest_track_km": null,
-            "reasons": [
-              "陣風明顯增強"
-            ]
-          },
-          {
             "county": "南投縣",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 8.6,
-              "gust_kmh": 24.1
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "嘉義市",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 9.3,
-              "gust_kmh": 24.5
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "嘉義縣",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 15.7,
-              "gust_kmh": 35.6
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "基隆市",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 21.6,
-              "gust_kmh": 48.2
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "宜蘭縣",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 13.0,
-              "gust_kmh": 30.6
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "屏東縣",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.1,
-              "wind_kmh": 12.0,
-              "gust_kmh": 26.6
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "彰化縣",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 10.7,
-              "gust_kmh": 26.3
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "新北市",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 24.3,
-              "gust_kmh": 55.1
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "臺中市",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 10.8,
-              "gust_kmh": 24.5
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "臺北市",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 21.1,
-              "gust_kmh": 49.3
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "臺南市",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 15.3,
-              "gust_kmh": 34.6
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "臺東縣",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 21.8,
-              "gust_kmh": 51.1
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "花蓮縣",
-            "date": "2026-11-29",
+            "date": "2026-11-30",
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
@@ -863,64 +525,7 @@
             "weather": {
               "precip_mm": 0.0,
               "wind_kmh": 9.2,
-              "gust_kmh": 31.3
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "雲林縣",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 12.2,
-              "gust_kmh": 28.1
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "高雄市",
-            "date": "2026-11-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 16.1,
-              "gust_kmh": 42.1
-            },
-            "closest_track_km": null,
-            "reasons": []
-          }
-        ]
-      },
-      {
-        "date": "2026-11-30",
-        "day_offset": 2,
-        "counties": [
-          {
-            "county": "南投縣",
-            "date": "2026-11-30",
-            "day_offset": 2,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "較低",
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 8.3,
-              "gust_kmh": 26.6
+              "gust_kmh": 24.5
             },
             "closest_track_km": null,
             "reasons": []
@@ -928,16 +533,16 @@
           {
             "county": "嘉義市",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 6.8,
-              "gust_kmh": 15.1
+              "wind_kmh": 8.9,
+              "gust_kmh": 18.4
             },
             "closest_track_km": null,
             "reasons": []
@@ -945,16 +550,16 @@
           {
             "county": "嘉義縣",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 13.2,
-              "gust_kmh": 31.7
+              "wind_kmh": 15.6,
+              "gust_kmh": 35.3
             },
             "closest_track_km": null,
             "reasons": []
@@ -962,15 +567,15 @@
           {
             "county": "基隆市",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 17.9,
+              "wind_kmh": 18.1,
               "gust_kmh": 40.3
             },
             "closest_track_km": null,
@@ -979,15 +584,15 @@
           {
             "county": "宜蘭縣",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 10.8,
+              "wind_kmh": 11.7,
               "gust_kmh": 28.4
             },
             "closest_track_km": null,
@@ -996,16 +601,16 @@
           {
             "county": "屏東縣",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.1,
-              "wind_kmh": 8.6,
-              "gust_kmh": 21.2
+              "precip_mm": 0.0,
+              "wind_kmh": 9.5,
+              "gust_kmh": 23.8
             },
             "closest_track_km": null,
             "reasons": []
@@ -1013,16 +618,16 @@
           {
             "county": "彰化縣",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 12.2,
-              "gust_kmh": 32.4
+              "wind_kmh": 13.5,
+              "gust_kmh": 34.9
             },
             "closest_track_km": null,
             "reasons": []
@@ -1030,16 +635,16 @@
           {
             "county": "新北市",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 13.8,
-              "gust_kmh": 33.1
+              "wind_kmh": 13.3,
+              "gust_kmh": 31.7
             },
             "closest_track_km": null,
             "reasons": []
@@ -1047,16 +652,16 @@
           {
             "county": "新竹市",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 11.9,
-              "gust_kmh": 29.2
+              "wind_kmh": 10.9,
+              "gust_kmh": 27.0
             },
             "closest_track_km": null,
             "reasons": []
@@ -1064,16 +669,16 @@
           {
             "county": "新竹縣",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 12.4,
-              "gust_kmh": 32.0
+              "wind_kmh": 11.7,
+              "gust_kmh": 31.0
             },
             "closest_track_km": null,
             "reasons": []
@@ -1081,16 +686,16 @@
           {
             "county": "桃園市",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 11.8,
-              "gust_kmh": 28.8
+              "wind_kmh": 9.8,
+              "gust_kmh": 24.8
             },
             "closest_track_km": null,
             "reasons": []
@@ -1098,16 +703,16 @@
           {
             "county": "澎湖縣",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 30.8,
-              "gust_kmh": 45.0
+              "wind_kmh": 31.7,
+              "gust_kmh": 44.3
             },
             "closest_track_km": null,
             "reasons": []
@@ -1115,16 +720,16 @@
           {
             "county": "臺中市",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 7.8,
-              "gust_kmh": 19.8
+              "wind_kmh": 7.6,
+              "gust_kmh": 20.2
             },
             "closest_track_km": null,
             "reasons": []
@@ -1132,16 +737,16 @@
           {
             "county": "臺北市",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 17.1,
-              "gust_kmh": 38.2
+              "wind_kmh": 16.8,
+              "gust_kmh": 37.1
             },
             "closest_track_km": null,
             "reasons": []
@@ -1149,16 +754,16 @@
           {
             "county": "臺南市",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 15.2,
-              "gust_kmh": 36.7
+              "wind_kmh": 14.8,
+              "gust_kmh": 34.9
             },
             "closest_track_km": null,
             "reasons": []
@@ -1166,16 +771,16 @@
           {
             "county": "臺東縣",
             "date": "2026-11-30",
-            "day_offset": 2,
+            "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較低",
+            "confidence": "中",
             "official": false,
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 13.4,
-              "gust_kmh": 28.8
+              "wind_kmh": 13.9,
+              "gust_kmh": 28.4
             },
             "closest_track_km": null,
             "reasons": []
@@ -1183,6 +788,114 @@
           {
             "county": "花蓮縣",
             "date": "2026-11-30",
+            "day_offset": 1,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "中",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 4.4,
+              "gust_kmh": 16.2
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "苗栗縣",
+            "date": "2026-11-30",
+            "day_offset": 1,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "中",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 10.9,
+              "gust_kmh": 31.7
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "連江縣",
+            "date": "2026-11-30",
+            "day_offset": 1,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "中",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 29.2,
+              "gust_kmh": 40.3
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "金門縣",
+            "date": "2026-11-30",
+            "day_offset": 1,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "中",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 24.0,
+              "gust_kmh": 50.4
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "雲林縣",
+            "date": "2026-11-30",
+            "day_offset": 1,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "中",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 14.9,
+              "gust_kmh": 35.3
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "高雄市",
+            "date": "2026-11-30",
+            "day_offset": 1,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "中",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.2,
+              "wind_kmh": 12.6,
+              "gust_kmh": 35.3
+            },
+            "closest_track_km": null,
+            "reasons": []
+          }
+        ]
+      },
+      {
+        "date": "2026-12-01",
+        "day_offset": 2,
+        "counties": [
+          {
+            "county": "南投縣",
+            "date": "2026-12-01",
             "day_offset": 2,
             "risk_score": 0,
             "likelihood_pct": 2,
@@ -1192,14 +905,65 @@
             "weather": {
               "precip_mm": 0.0,
               "wind_kmh": 7.5,
-              "gust_kmh": 23.0
+              "gust_kmh": 21.2
             },
             "closest_track_km": null,
             "reasons": []
           },
           {
-            "county": "苗栗縣",
-            "date": "2026-11-30",
+            "county": "嘉義市",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 10.1,
+              "gust_kmh": 22.3
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "嘉義縣",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 12.6,
+              "gust_kmh": 28.8
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "基隆市",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 17.3,
+              "gust_kmh": 39.2
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "宜蘭縣",
+            "date": "2026-12-01",
             "day_offset": 2,
             "risk_score": 0,
             "likelihood_pct": 2,
@@ -1209,14 +973,235 @@
             "weather": {
               "precip_mm": 0.0,
               "wind_kmh": 11.1,
-              "gust_kmh": 28.1
+              "gust_kmh": 28.4
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "屏東縣",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 9.7,
+              "gust_kmh": 22.3
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "彰化縣",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 11.2,
+              "gust_kmh": 31.0
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "新北市",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 16.8,
+              "gust_kmh": 34.9
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "新竹市",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 10.1,
+              "gust_kmh": 25.9
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "新竹縣",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 10.4,
+              "gust_kmh": 28.4
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "桃園市",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 6.7,
+              "gust_kmh": 17.6
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "澎湖縣",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 21.1,
+              "gust_kmh": 29.9
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "臺中市",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 8.5,
+              "gust_kmh": 23.4
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "臺北市",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 19.6,
+              "gust_kmh": 41.8
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "臺南市",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 14.7,
+              "gust_kmh": 35.3
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "臺東縣",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 12.1,
+              "gust_kmh": 31.0
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "花蓮縣",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 5.8,
+              "gust_kmh": 18.0
+            },
+            "closest_track_km": null,
+            "reasons": []
+          },
+          {
+            "county": "苗栗縣",
+            "date": "2026-12-01",
+            "day_offset": 2,
+            "risk_score": 0,
+            "likelihood_pct": 2,
+            "confidence": "較低",
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.0,
+              "wind_kmh": 11.1,
+              "gust_kmh": 29.5
             },
             "closest_track_km": null,
             "reasons": []
           },
           {
             "county": "連江縣",
-            "date": "2026-11-30",
+            "date": "2026-12-01",
             "day_offset": 2,
             "risk_score": 0,
             "likelihood_pct": 2,
@@ -1225,15 +1210,15 @@
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 30.5,
-              "gust_kmh": 41.4
+              "wind_kmh": 28.9,
+              "gust_kmh": 38.2
             },
             "closest_track_km": null,
             "reasons": []
           },
           {
             "county": "金門縣",
-            "date": "2026-11-30",
+            "date": "2026-12-01",
             "day_offset": 2,
             "risk_score": 0,
             "likelihood_pct": 2,
@@ -1242,15 +1227,15 @@
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 25.3,
-              "gust_kmh": 49.0
+              "wind_kmh": 20.5,
+              "gust_kmh": 35.3
             },
             "closest_track_km": null,
             "reasons": []
           },
           {
             "county": "雲林縣",
-            "date": "2026-11-30",
+            "date": "2026-12-01",
             "day_offset": 2,
             "risk_score": 0,
             "likelihood_pct": 2,
@@ -1259,15 +1244,15 @@
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 13.9,
-              "gust_kmh": 32.8
+              "wind_kmh": 13.8,
+              "gust_kmh": 32.4
             },
             "closest_track_km": null,
             "reasons": []
           },
           {
             "county": "高雄市",
-            "date": "2026-11-30",
+            "date": "2026-12-01",
             "day_offset": 2,
             "risk_score": 0,
             "likelihood_pct": 2,
@@ -1275,9 +1260,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.3,
-              "wind_kmh": 12.8,
-              "gust_kmh": 34.9
+              "precip_mm": 0.0,
+              "wind_kmh": 16.3,
+              "gust_kmh": 41.8
             },
             "closest_track_km": null,
             "reasons": []
@@ -1286,7 +1271,7 @@
       }
     ],
     "note": "模型估計可能性由公開風雨預報、停班停課參考門檻與官方颱風預測中心距離轉換而成，並非經歷史樣本校準的統計機率。",
-    "rescored_at": "2026-11-28T20:24:25+08:00"
+    "rescored_at": "2026-11-29T04:25:16+08:00"
   },
   "typhoon_updated_at": "2026-11-11T14:57:20+08:00",
   "typhoon_source": "中央氣象署 W-C0034-005",
