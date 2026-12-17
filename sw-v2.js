@@ -1,17 +1,24 @@
 'use strict';
 
 const CACHE_PREFIX = 'rain-guard-';
-const CACHE = `${CACHE_PREFIX}v7`;
+const CACHE = `${CACHE_PREFIX}v8`;
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './compass.css',
   './app.js',
+  './cwa-live.js',
   './precision.js',
   './compass.js',
   './manifest.webmanifest',
   './icons/rain-guard.svg'
+];
+const BG_MODELS = [
+  { id: 'jma_msm', weight: 0.38 },
+  { id: 'ecmwf_ifs', weight: 0.30 },
+  { id: 'icon_seamless', weight: 0.18 },
+  { id: 'gfs_seamless', weight: 0.14 }
 ];
 const DB_NAME = 'rain-guard-db';
 const DB_STORE = 'kv';
@@ -298,11 +305,11 @@ async function backgroundRainCheck() {
     const config = await dbGet('config');
     if (!config || Date.now() - config.updatedAt > 24 * 60 * 60 * 1000) return;
 
-    const samples = points(config);
     const url = new URL('https://api.open-meteo.com/v1/forecast');
-    url.searchParams.set('latitude', samples.map(point => point.lat.toFixed(5)).join(','));
-    url.searchParams.set('longitude', samples.map(point => point.lon.toFixed(5)).join(','));
+    url.searchParams.set('latitude', config.latitude.toFixed(5));
+    url.searchParams.set('longitude', config.longitude.toFixed(5));
     url.searchParams.set('minutely_15', 'precipitation');
+    url.searchParams.set('models', BG_MODELS.map(m => m.id).join(','));
     url.searchParams.set('forecast_minutely_15', '24');
     url.searchParams.set('past_minutely_15', '1');
     url.searchParams.set('timeformat', 'unixtime');
@@ -312,52 +319,63 @@ async function backgroundRainCheck() {
     const response = await fetch(url);
     if (!response.ok) return;
     const raw = await response.json();
-    const sets = Array.isArray(raw) ? raw : [raw];
-    if (sets.length !== samples.length) return;
+    const m15 = raw?.minutely_15;
+    if (!m15?.time?.length) return;
 
     await dbSet('lastBgCheckAt', Date.now());
     const now = Date.now() / 1000;
-    const all = sets.map((data, index) => analyze(data, samples[index], config.threshold, now));
-    const center = all[0];
+    const precipitation = [];
+    const agree = [];
+    const total = [];
+    for (let i = 0; i < m15.time.length; i += 1) {
+      let sum = 0;
+      let wSum = 0;
+      let hit = 0;
+      let cnt = 0;
+      for (const m of BG_MODELS) {
+        const v = m15[`precipitation_${m.id}`]?.[i];
+        if (typeof v === 'number' && Number.isFinite(v)) {
+          sum += v * m.weight;
+          wSum += m.weight;
+          cnt += 1;
+          if (v >= config.threshold) hit += 1;
+        }
+      }
+      precipitation.push(wSum > 0 ? sum / wSum : 0);
+      agree.push(hit);
+      total.push(cnt || 1);
+    }
 
-    if (center.current) {
-      const dryIndex = findDryStart(center.series, center.currentIndex, config.threshold);
-      const stop = dryIndex >= 0 ? center.series.time[dryIndex] : null;
+    const series = { time: m15.time, precipitation };
+    const currentIndex = currentSlotIndex(series, now);
+    const currentMm = precipitationAt(series, currentIndex);
+
+    if (currentMm >= config.threshold && (agree[currentIndex] >= 2 || total[currentIndex] === 1)) {
+      const dryIndex = findDryStart(series, currentIndex, config.threshold);
+      const stop = dryIndex >= 0 ? series.time[dryIndex] : null;
       const stopMinutes = stop ? Math.max(0, Math.round((stop * 1000 - Date.now()) / 60000)) : null;
-      const key = `stop-${stop ? Math.round(stop / 900) : 'unknown'}-${Math.round(center.currentMm * 10)}`;
+      const key = `stop-${stop ? Math.round(stop / 900) : 'unknown'}-${Math.round(currentMm * 10)}`;
       await notifyOnce(
         key,
         stop ? `預計 ${clock(stop)} 左右雨停` : '目前正在下雨',
         stop
-          ? `目前約 ${center.currentMm.toFixed(2)} mm／15 分鐘；連續 45 分鐘低於乾燥門檻後判定雨停，約 ${stopMinutes} 分鐘。`
-          : `目前約 ${center.currentMm.toFixed(2)} mm／15 分鐘，暫無穩定雨停訊號。`
+          ? `${agree[currentIndex]}/${total[currentIndex]} 模式共識，目前約 ${currentMm.toFixed(2)} mm／15 分鐘，預估約 ${stopMinutes} 分鐘後轉乾。`
+          : `${agree[currentIndex]}/${total[currentIndex]} 模式共識，目前約 ${currentMm.toFixed(2)} mm／15 分鐘，暫無穩定雨停訊號。`
       );
       return;
     }
 
-    if (center.next) {
-      const trend = directionTrend(all, center.next);
-      const minutes = Math.max(0, Math.round((center.next * 1000 - Date.now()) / 60000));
-      if (minutes > config.lead) return;
-      const direction = trend?.direction || '未明';
-      const key = `arrival-${Math.round(center.next / 900)}-${direction}`;
-      await notifyOnce(
-        key,
-        minutes ? `約 ${minutes} 分鐘後可能下雨` : '目前可能開始下雨',
-        `${direction === '未明' ? '' : `${direction}方向，`}中心點預估 ${center.mm.toFixed(2)} mm／15 分鐘（背景使用最後已知位置）。`
-      );
-      return;
-    }
-
-    const trend = directionTrend(all, null);
-    if (!trend) return;
-    const minutes = Math.max(0, Math.round((trend.projected * 1000 - Date.now()) / 60000));
+    const nextIndex = findWetStart(series, currentIndex, config.threshold);
+    if (nextIndex < 0) return;
+    if (total[nextIndex] >= 3 && agree[nextIndex] < 2) return;
+    const nextTs = series.time[nextIndex];
+    const minutes = Math.max(0, Math.round((nextTs * 1000 - Date.now()) / 60000));
     if (minutes > config.lead) return;
-    const key = `projected-${Math.round(trend.projected / 900)}-${trend.direction}`;
+    const key = `arrival-${Math.round(nextTs / 900)}-未明`;
     await notifyOnce(
       key,
-      `雨勢可能由${trend.direction}接近`,
-      '外圈到內圈出現合理時序，但中心格點尚未確認降雨；此為低信心提前提示。'
+      minutes ? `約 ${minutes} 分鐘後可能下雨` : '目前可能開始下雨',
+      `${agree[nextIndex]}/${total[nextIndex]} 模式共識，系集預估 ${precipitation[nextIndex].toFixed(2)} mm／15 分鐘（背景使用最後已知位置）。`
     );
   } catch (error) {
     console.warn('backgroundRainCheck failed:', error);

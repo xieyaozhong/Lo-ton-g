@@ -18,7 +18,7 @@
   <link rel="icon" href="./icons/rain-guard.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="./icons/rain-guard.svg">
   <title>雨境｜定位降雨預警</title>
-  <link rel="stylesheet" href="./styles.css?v=4">
+  <link rel="stylesheet" href="./styles.css?v=6">
   <link rel="stylesheet" href="./compass.css?v=2">
 </head>
 <body>
@@ -40,6 +40,8 @@
         <button id="topRefresh" class="icon-btn" type="button" aria-label="立即更新預報" title="立即更新">↻</button>
       </nav>
     </header>
+
+    <div id="cwaWarningBanner" class="warning-banner hidden" role="alert"></div>
 
     <section class="card hero-card" aria-live="polite">
       <div class="status-bar">
@@ -88,17 +90,21 @@
     </section>
 
     <section class="card">
-      <div class="row">
+      <div class="row radar-head">
         <div>
           <h2>雙圈偵測雷達</h2>
           <p id="position">正在取得位置…</p>
         </div>
-        <span id="badge" class="badge">半徑 5 km・17 點</span>
+        <div class="radar-head-right">
+          <button id="toggleRadarEcho" class="mini-btn active" type="button" aria-pressed="true">實況雷達</button>
+          <span id="badge" class="badge">半徑 5 km・17 點</span>
+        </div>
       </div>
 
       <div class="radar-tools">
         <div class="radar-stage">
           <div class="radar" role="group" aria-label="17 點降雨取樣雷達">
+            <canvas id="radarCanvas" class="radar-canvas" width="360" height="360" aria-hidden="true"></canvas>
             <div class="axis diag-a" aria-hidden="true"></div>
             <div class="axis diag-b" aria-hidden="true"></div>
             <div class="ring r1" aria-hidden="true"></div>
@@ -119,6 +125,10 @@
             <span><i class="swatch dry"></i>無明顯降雨</span>
             <span><i class="swatch wet"></i>預測有雨</span>
             <span><i class="swatch urgent"></i>降雨中／焦點</span>
+          </div>
+          <div id="radarMetaLine" class="radar-meta-line hidden">
+            <span id="radarMetaText">CWA 實況雷達</span>
+            <span class="dbz-scale" aria-hidden="true"><small>15</small><i class="dbz-bar"></i><small>65 dBZ</small></span>
           </div>
         </div>
 
@@ -145,14 +155,14 @@
         點選雷達上的任一取樣點，查看該方位雨勢、雨停預估與降雨機率。
       </div>
 
-      <p class="fine">中心＋內外雙圈共 17 點。抵達時間以中心點最近格點為主；接近方向需符合外圈 → 內圈 → 中心的合理時序；雨停需連續 45 分鐘低於乾燥門檻。</p>
+      <p class="fine">融合中央氣象署 6 座雷達即時合成回波（O-A0058-006）、1,297 座雨量站 10 分鐘實測，以及中心＋內外雙圈 17 點高解析數值預報。雨停需連續 45 分鐘低於乾燥門檻。</p>
     </section>
 
     <section class="card">
       <div class="row">
         <div>
           <h2>中心點未來 3 小時</h2>
-          <p>每 15 分鐘預估降水量（虛線為降雨門檻）</p>
+          <p>4 模式加權系集・每 15 分鐘預估降水量（虛線為門檻）</p>
         </div>
         <button id="refresh" class="icon-btn" type="button" aria-label="立即更新">↻</button>
       </div>
@@ -161,7 +171,32 @@
         <div id="timeline" class="timeline">取得定位後顯示</div>
       </div>
       <div id="timelineDetail" class="detail-strip subtle" aria-live="polite">
-        點選任一時段長條可查看詳細降水量與降雨機率。
+        點選任一時段長條可查看詳細降水量、4 模式區間與降雨機率。
+      </div>
+    </section>
+
+    <section class="card evidence-card" aria-live="polite">
+      <div class="row evidence-head">
+        <div>
+          <h2>實測與 4 模式交叉驗證</h2>
+          <p id="evidenceMeta">以 CWA 地面雨量站與四大數值模式交叉校正，降低單一模式誤報。</p>
+        </div>
+        <span id="fusionBadge" class="badge">多源融合</span>
+      </div>
+      <div id="fusionSummary" class="fusion-note hidden"></div>
+      <div class="evidence-grid">
+        <div class="evidence-col">
+          <h3 class="evidence-title">CWA 最近實測雨量站</h3>
+          <div id="gaugeList" class="gauge-list">
+            <div class="evidence-empty">取得位置後自動比對最近測站…</div>
+          </div>
+        </div>
+        <div class="evidence-col">
+          <h3 class="evidence-title">4 模式系集（未來 3 小時）</h3>
+          <div id="modelGrid" class="model-list">
+            <div class="evidence-empty">取得位置後顯示各模式對照…</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -236,8 +271,9 @@
     </footer>
   </main>
 
-  <script src="./app.js?v=3" defer></script>
-  <script src="./precision.js?v=3" defer></script>
+  <script src="./app.js?v=4" defer></script>
+  <script src="./cwa-live.js?v=1" defer></script>
+  <script src="./precision.js?v=5" defer></script>
   <script src="./compass.js?v=3" defer></script>
 </body>
 </html>

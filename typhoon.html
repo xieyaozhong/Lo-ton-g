@@ -19,6 +19,7 @@
   <link rel="apple-touch-icon" href="./icons/typhoon-eye.svg">
   <link rel="preconnect" href="https://unpkg.com" crossorigin>
   <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
+  <link rel="preconnect" href="https://cwaopendata.s3.ap-northeast-1.amazonaws.com" crossorigin>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin>
   <title>風眼｜颱風戰情室</title>
   <style>
@@ -957,6 +958,71 @@
       border-radius: 999px;
     }
 
+    .hazard-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 9.5px;
+      font-weight: 750;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(115, 231, 255, 0.12);
+      border: 1px solid rgba(115, 231, 255, 0.3);
+      color: #ccf5ff;
+      white-space: nowrap;
+    }
+
+    .hazard-tag.rain {
+      background: rgba(255, 202, 112, 0.16);
+      border-color: rgba(255, 202, 112, 0.38);
+      color: #ffe5ad;
+    }
+
+    .hazard-tag.severe {
+      background: rgba(255, 100, 126, 0.18);
+      border-color: rgba(255, 100, 126, 0.42);
+      color: #ffc5d0;
+    }
+
+    .hazard-summary {
+      margin-top: 12px;
+      display: grid;
+      gap: 6px;
+    }
+
+    .hazard-summary-row {
+      padding: 8px 11px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--line-soft);
+      font-size: 11.5px;
+      color: #b4cfdc;
+      line-height: 1.5;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .obs-line {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px dashed rgba(129, 211, 244, 0.14);
+      font-size: 10.5px;
+      color: #8fc3d8;
+      line-height: 1.45;
+    }
+
+    .county-hazards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .lg-dot.radar {
+      background: linear-gradient(135deg, #00e600, #ffe600, #ff4500);
+    }
+
     .likelihood-pct {
       font-size: 24px;
       font-weight: 900;
@@ -1313,8 +1379,8 @@
         <p class="hero-copy">颱風中心與路徑採中央氣象署官方資料；停班停課採 DGPA／NCDR 官方公告。模型估計與政府決策分開呈現，不會把推測當成官方結果。</p>
         <div class="chips">
           <span class="chip">CWA 官方路徑</span>
-          <span class="chip">7／10 級風圈</span>
-          <span class="chip">明日＋後日模型</span>
+          <span class="chip">CWA 實況雷達＋測站</span>
+          <span class="chip">4 模式加權系集</span>
           <span class="chip monsoon hidden" id="monsoonChip">目前無颱風・僅季風／強風參考</span>
           <span class="chip pwa" id="pwaChip">PWA 自動更新啟用中</span>
         </div>
@@ -1359,6 +1425,7 @@
             <span id="mapSub">正在建立颱風戰情圖。</span>
           </div>
           <div class="map-controls">
+            <button class="map-toggle active" type="button" data-layer="radar" id="radarToggleBtn">即時雷達</button>
             <button class="map-toggle active" type="button" data-layer="wind">7/10級風圈</button>
             <button class="map-toggle active" type="button" data-layer="radius">預測半徑</button>
             <button class="map-toggle active" type="button" data-layer="risk">縣市風險</button>
@@ -1370,6 +1437,7 @@
             <span><i class="lg-dot r7"></i>7級風圈</span>
             <span><i class="lg-dot r10"></i>10級風圈</span>
             <span><i class="lg-dot risk"></i>縣市風險</span>
+            <span id="radarLegendItem"><i class="lg-dot radar"></i><span id="radarLegendText">CWA 雷達</span></span>
           </div>
           <div id="map"></div>
         </div>
@@ -1398,6 +1466,7 @@
         <div id="officialNotice" class="notice">正在核對官方公告…</div>
         <div id="officialUpdate" style="margin-top:10px;color:var(--muted);font-size:11.5px"></div>
         <div id="pinnedOfficialStrip" class="pinned-strip"></div>
+        <div id="hazardSummary" class="hazard-summary"></div>
       </article>
     </section>
 
@@ -1406,7 +1475,7 @@
         <div>
           <span class="tag">Two-day outlook</span>
           <h2>明天＋後天｜放假模型估計可能性</h2>
-          <p>每天獨立依風、雨與官方颱風預測中心距離重新計算；點選縣市旁「☆」可釘選常用縣市。</p>
+          <p>採 4 模式加權系集（JMA-MSM／ECMWF／ICON／GFS）與逐小時內插路徑距離；點選「☆」可釘選常用縣市。</p>
         </div>
         <span id="outlookUpdated" class="tag"></span>
       </div>
@@ -1478,6 +1547,8 @@
     'use strict';
 
     const DATA_URL = './data/typhoon-dashboard.json';
+    const CWA_RADAR_META_URL = 'https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Observation/O-A0058-005.json';
+    const CWA_RADAR_PNG_FALLBACK = 'https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Observation/O-A0058-005.png';
     const PIN_KEY = 'typhoonPinnedCountiesV1';
     const VERSION_KEY = 'typhoon-pwa-version-v1';
     const COLORS = {
@@ -1636,7 +1707,7 @@
         }
       });
 
-      ['actual', 'forecast', 'wind', 'radius', 'marker', 'risk'].forEach(k => {
+      ['radar', 'actual', 'forecast', 'wind', 'radius', 'marker', 'risk'].forEach(k => {
         layers[k] = L.layerGroup().addTo(map);
       });
 
@@ -1674,9 +1745,71 @@
         ${p.forecast_radius_km ? `<br>70% 預測半徑 ${esc(p.forecast_radius_km)} km` : ''}</div>`;
     }
 
+    function hazardClass(label = '') {
+      if (/豪雨|大雷雨|颱風|陸上警報/.test(label)) return 'severe';
+      if (/大雨|雨/.test(label)) return 'rain';
+      return '';
+    }
+
+    function renderHazardTags(county, data) {
+      const list = (data.hazards || {})[county] || [];
+      if (!list.length) return '';
+      return list.map(h => `<span class="hazard-tag ${hazardClass(h.label)}">${esc(h.label)}</span>`).join('');
+    }
+
+    function formatObsLine(county, data) {
+      const ob = (data.observations || {})[county];
+      if (!ob) return '';
+      const parts = [];
+      if (ob.gust_kmh != null) parts.push(`陣風 ${ob.gust_kmh} km/h（${ob.wind_station || '測站'}）`);
+      else if (ob.wind_kmh != null) parts.push(`風速 ${ob.wind_kmh} km/h`);
+      if (ob.rain_1h_mm != null && ob.rain_1h_mm > 0) parts.push(`1h雨 ${ob.rain_1h_mm} mm`);
+      if (ob.rain_24h_mm != null && ob.rain_24h_mm > 0) parts.push(`24h雨 ${ob.rain_24h_mm} mm（${ob.rain_station || '雨量站'}）`);
+      else if (ob.rain_24h_mm === 0 && !parts.some(p => p.includes('雨'))) parts.push('24h雨 0 mm');
+      return parts.length ? `實測：${parts.join('・')}` : '';
+    }
+
+    async function refreshRadarOverlay() {
+      if (!map || !layers.radar) return;
+      let bounds = [[17.75, 115.0], [29.25, 126.5]];
+      let pngUrl = CWA_RADAR_PNG_FALLBACK;
+      let obsTime = '';
+      try {
+        const res = await fetch(`${CWA_RADAR_META_URL}?t=${Math.floor(Date.now() / 60000)}`, { cache: 'no-cache' });
+        if (res.ok) {
+          const json = await res.json();
+          const ds = json?.cwaopendata?.dataset || {};
+          const ps = ds?.datasetInfo?.parameterSet || {};
+          const lon = String(ps.LongitudeRange || '').split('-').map(Number);
+          const lat = String(ps.LatitudeRange || '').split('-').map(Number);
+          if (lon.length === 2 && lat.length === 2 && lon.every(Number.isFinite) && lat.every(Number.isFinite)) {
+            bounds = [[lat[0], lon[0]], [lat[1], lon[1]]];
+          }
+          if (ds?.resource?.ProductURL) pngUrl = ds.resource.ProductURL;
+          obsTime = ds.DateTime || json?.cwaopendata?.sent || '';
+        }
+      } catch {}
+
+      const bust = obsTime ? encodeURIComponent(obsTime) : Math.floor(Date.now() / 120000);
+      layers.radar.clearLayers();
+      const overlay = L.imageOverlay(`${pngUrl}?v=${bust}`, bounds, {
+        opacity: 0.56,
+        interactive: false,
+        crossOrigin: 'anonymous',
+        zIndex: 3
+      });
+      overlay.addTo(layers.radar);
+      const legendEl = document.getElementById('radarLegendText');
+      if (legendEl) {
+        legendEl.textContent = obsTime ? `CWA 雷達 ${fmtTime(obsTime)}` : 'CWA 雷達';
+      }
+    }
+
     function renderMap(data) {
       if (!map) return;
-      Object.values(layers).forEach(group => group.clearLayers());
+      Object.entries(layers).forEach(([key, group]) => {
+        if (key !== 'radar') group.clearLayers();
+      });
       lastBounds = [];
 
       (data.predictions || []).forEach(p => {
@@ -1888,12 +2021,34 @@
         pinnedStrip.innerHTML = '';
       }
 
+      const hazardSummary = document.getElementById('hazardSummary');
+      if (hazardSummary) {
+        const grouped = new Map();
+        Object.entries(data.hazards || {}).forEach(([county, list]) => {
+          (list || []).forEach(h => {
+            if (!grouped.has(h.label)) grouped.set(h.label, []);
+            grouped.get(h.label).push(county);
+          });
+        });
+        if (grouped.size) {
+          hazardSummary.innerHTML = [...grouped.entries()].map(([label, counties]) => `
+            <div class="hazard-summary-row">
+              <span class="hazard-tag ${hazardClass(label)}">${esc(label)}</span>
+              <span>${counties.map(esc).join('、')}</span>
+            </div>`).join('');
+        } else {
+          hazardSummary.innerHTML = '';
+        }
+      }
+
       const ordered = [...CITY_ORDER].sort((a, b) => Number(pinned.has(b)) - Number(pinned.has(a)));
       document.getElementById('countyGrid').innerHTML = ordered.map(c => {
         const s = byCounty.get(c) || '';
         const isPin = pinned.has(c);
+        const hTags = renderHazardTags(c, data);
         return `<div class="county ${isClosed(s) ? 'closed' : ''} ${isPin ? 'pinned' : ''}">
           <div class="name"><span>${esc(c)}</span>${isPin ? '<span style="color:var(--amber);font-size:11px">★</span>' : ''}</div>
+          ${hTags ? `<div class="county-hazards">${hTags}</div>` : ''}
           <div class="state">${esc(s || '尚無官方公告')}</div>
         </div>`;
       }).join('');
@@ -1997,6 +2152,13 @@
         const reasons = (x.reasons || []).join('・') || '目前風雨條件偏低';
         const isPin = pinned.has(x.county);
         const showMonsoonTag = nonTyphoon && !x.official && x.likelihood_pct >= 35;
+        const ag = x.model_agreement;
+        const agText = ag && ag.total > 1 ? `・共識 ${ag.agree}/${ag.total} 模式` : '';
+        const gustRange = Array.isArray(w.gust_range) && w.gust_range[1] - w.gust_range[0] >= 12
+          ? ` (${w.gust_range[0]}–${w.gust_range[1]})`
+          : '';
+        const hTags = renderHazardTags(x.county, data);
+        const obsLine = activeOutlookDay === 0 ? formatObsLine(x.county, data) : '';
         return `<div class="likelihood ${x.official ? 'official' : ''} ${isPin ? 'pinned' : ''}" style="--p:${x.official ? 100 : x.likelihood_pct}%">
           <div class="likelihood-top">
             <div>
@@ -2004,8 +2166,9 @@
                 <span class="likelihood-name">${esc(x.county)}</span>
                 <button type="button" class="pin-btn ${isPin ? 'active' : ''}" data-pin="${esc(x.county)}" aria-label="${isPin ? '取消釘選' : '釘選'}${esc(x.county)}" aria-pressed="${isPin}">${isPin ? '★' : '☆'}</button>
                 ${showMonsoonTag ? '<span class="non-typhoon-tag">非颱風風雨</span>' : ''}
+                ${hTags}
               </div>
-              <div class="confidence">可信度：${esc(x.confidence || '—')}・風險指數 ${esc(x.risk_score ?? '—')}/100</div>
+              <div class="confidence">可信度：${esc(x.confidence || '—')}${esc(agText)}・風險指數 ${esc(x.risk_score ?? '—')}/100</div>
             </div>
             ${x.official
               ? '<span class="official-chip">官方公告</span>'
@@ -2013,11 +2176,12 @@
           </div>
           <div class="weather">
             <span>雨 ${w.precip_mm ?? '—'} mm</span>
-            <span>陣風 ${w.gust_kmh ?? '—'} km/h</span>
+            <span>陣風 ${w.gust_kmh ?? '—'}${esc(gustRange)} km/h</span>
             <span>均風 ${w.wind_kmh ?? '—'} km/h</span>
             ${x.closest_track_km != null ? `<span>中心距 ${esc(x.closest_track_km)} km</span>` : ''}
           </div>
           <div class="reason">${esc(x.official_status || reasons)}</div>
+          ${obsLine ? `<div class="obs-line">${esc(obsLine)}</div>` : ''}
         </div>`;
       }).join('');
 
@@ -2104,6 +2268,8 @@
       const s = data.sources || {};
       const links = [
         ['CWA 即時颱風', s.cwa_live],
+        ['CWA 即時特報', s.cwa_hazards],
+        ['CWA 合成雷達', s.cwa_radar],
         ['CWA 路徑', s.cwa_route],
         ['人事行政總處', s.dgpa],
         ['NCDR CAP', s.ncdr_closures],
@@ -2120,6 +2286,7 @@
       renderHealth(data);
       renderSummary(data);
       renderMap(data);
+      refreshRadarOverlay();
       renderStorms(data);
       renderOfficial(data);
       renderOutlook(data);

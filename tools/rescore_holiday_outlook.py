@@ -23,19 +23,7 @@ def likelihood_from_score(score: int) -> int:
 
 
 def distance_for_date(county: dict[str, Any], typhoons: list[dict[str, Any]], date_iso: str) -> float | None:
-    distances: list[float] = []
-    for ty in typhoons:
-        for point in ty.get("track", []):
-            if point.get("kind") != "forecast":
-                continue
-            ts = str(point.get("time") or "")
-            if not ts.startswith(date_iso):
-                continue
-            lat, lon = point.get("lat"), point.get("lon")
-            if lat is None or lon is None:
-                continue
-            distances.append(base.haversine_km(county["lat"], county["lon"], float(lat), float(lon)))
-    return min(distances) if distances else None
+    return base.typhoon_distance_for_date(county, typhoons, date_iso)
 
 
 def main() -> None:
@@ -65,6 +53,12 @@ def main() -> None:
             is_official = base.official_is_closed(status) and outlook_mod.status_matches_date(status, date_iso)
             item["risk_score"] = score
             item["closest_track_km"] = round(distance, 1) if distance is not None else None
+            item["confidence"] = outlook_mod.confidence_for(
+                int(item.get("day_offset") or 1),
+                wx,
+                distance,
+                item.get("model_agreement") if isinstance(item.get("model_agreement"), dict) else None,
+            )
             item["official"] = is_official
             item["official_status"] = status if is_official else ""
             if is_official:

@@ -302,19 +302,7 @@ def full_county_closed(status: str) -> bool:
 
 
 def distance_for_target(county: dict[str, Any], typhoons: list[dict[str, Any]], target_date: str) -> float | None:
-    distances: list[float] = []
-    for ty in typhoons:
-        for p in ty.get("track", []):
-            if p.get("kind") != "forecast":
-                continue
-            ts = p.get("time") or ""
-            if not ts.startswith(target_date):
-                continue
-            lat, lon = p.get("lat"), p.get("lon")
-            if lat is None or lon is None:
-                continue
-            distances.append(base.haversine_km(county["lat"], county["lon"], float(lat), float(lon)))
-    return min(distances) if distances else None
+    return base.typhoon_distance_for_date(county, typhoons, target_date)
 
 
 def rescore_predictions(payload: dict[str, Any], typhoons: list[dict[str, Any]], dgpa: dict[str, Any]) -> None:
@@ -382,9 +370,32 @@ def main() -> None:
 
     rescore_predictions(payload, typhoons, dgpa)
 
+    try:
+        hazards, haz_sent = base.fetch_cwa_hazards()
+        payload["hazards"] = hazards
+        payload["hazards_updated_at"] = haz_sent or generated.isoformat(timespec="seconds")
+        health["hazards_error"] = None
+    except Exception as exc:
+        health["hazards_error"] = f"CWA hazards: {exc}"
+
+    try:
+        obs, obs_errors = base.fetch_cwa_observations()
+        if obs:
+            prev_obs = payload.get("observations") if isinstance(payload.get("observations"), dict) else {}
+            merged_obs = {**prev_obs}
+            for cname, crec in obs.items():
+                merged_obs[cname] = {**(merged_obs.get(cname) or {}), **crec}
+            payload["observations"] = merged_obs
+            payload["observations_updated_at"] = generated.isoformat(timespec="seconds")
+        health["observations_error"] = "; ".join(obs_errors) if obs_errors else None
+    except Exception as exc:
+        health["observations_error"] = f"CWA obs: {exc}"
+
     payload.setdefault("sources", {})["cwa_live"] = CWA_DATASET_URL
+    payload["sources"]["cwa_hazards"] = base.CWA_HAZARDS_URL
+    payload["sources"]["cwa_radar"] = "https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Observation/O-A0058-005.json"
     payload["sources"]["dgpa"] = DGPA_LIVE_URL
-    payload["schema"] = max(int(payload.get("schema", 1)), 3)
+    payload["schema"] = max(int(payload.get("schema", 1)), 6)
     payload["generated_at"] = generated.isoformat(timespec="seconds")
     payload["freshness_policy"] = {
         "typhoon_and_closure_refresh_minutes": 5,

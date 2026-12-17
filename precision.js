@@ -1,16 +1,32 @@
 'use strict';
 
-// Accuracy layer: 17-point dual-ring spatiotemporal cross-check with interactive radar.
+// High-accuracy multi-source fusion engine:
+// 1. CWA O-A0058-006 transparent 6-radar composite (~185m) + 850 hPa upwind advection
+// 2. CWA O-A0002-001 1,297 automatic 10-min rain gauges (ground truth & virga suppression)
+// 3. CWA W-C0033-001 active county weather warnings/advisories
+// 4. Open-Meteo 4-model weighted ensemble (JMA-MSM 5km, ECMWF 9km, ICON 11km, GFS)
 (() => {
   const P_DIRS = ['北', '東北', '東', '東南', '南', '西南', '西', '西北'];
   const P_BEARINGS = [0, 45, 90, 135, 180, 225, 270, 315];
   const WET_SLOTS = 2;
   const DRY_SLOTS = 3;
-  const pClamp = (v, min, max) => Math.min(max, Math.max(min, v));
+  const ENSEMBLE = [
+    { id: 'jma_msm', label: 'JMA-MSM', detail: '5 km 區域', weight: 0.38 },
+    { id: 'ecmwf_ifs', label: 'ECMWF IFS', detail: '9 km 全球', weight: 0.30 },
+    { id: 'icon_seamless', label: 'ICON', detail: '11 km 全球', weight: 0.18 },
+    { id: 'gfs_seamless', label: 'GFS', detail: '13–25 km', weight: 0.14 }
+  ];
+  const WIND_WEIGHTS = [
+    { id: 'jma_msm', weight: 0.45 },
+    { id: 'icon_seamless', weight: 0.30 },
+    { id: 'gfs_seamless', weight: 0.25 }
+  ];
 
+  const pClamp = (v, min, max) => Math.min(max, Math.max(min, v));
   let forecastSeq = 0;
   let activeController = null;
   let lastSamples = [];
+  let lastRadarObj = null;
 
   function km(lat1, lon1, lat2, lon2) {
     const r = Math.PI / 180;
@@ -18,6 +34,10 @@
     const dLon = (lon2 - lon1) * r;
     const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * r) * Math.cos(lat2 * r) * Math.sin(dLon / 2) ** 2;
     return 12742 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function isInJmaMsm(lat, lon) {
+    return lat >= 22.4 && lat <= 47.6 && lon >= 120.0 && lon <= 150.0;
   }
 
   function buildSamples() {
@@ -80,6 +100,159 @@
     return -1;
   }
 
+  function parseEnsembleCenter(raw, nowSec) {
+    const m15 = raw?.minutely_15 || {};
+    const times = m15.time || [];
+    const hourly = raw?.hourly || {};
+    const hTimes = hourly.time || [];
+    if (!times.length) return null;
+
+    const curIdx = slotIndex({ time: times }, nowSec);
+    const precipitation = [];
+    const minArr = [];
+    const maxArr = [];
+    const agreeArr = [];
+    const totalArr = [];
+
+    for (let i = 0; i < times.length; i += 1) {
+      let sum = 0;
+      let wSum = 0;
+      const vals = [];
+      for (const m of ENSEMBLE) {
+        const arr = m15[`precipitation_${m.id}`];
+        const v = arr ? arr[i] : null;
+        if (typeof v === 'number' && Number.isFinite(v)) {
+          sum += v * m.weight;
+          wSum += m.weight;
+          vals.push(v);
+        }
+      }
+      if (!vals.length) {
+        const fallback = m15.precipitation?.[i];
+        const fv = typeof fallback === 'number' && Number.isFinite(fallback) ? fallback : 0;
+        precipitation.push(fv);
+        minArr.push(fv);
+        maxArr.push(fv);
+        agreeArr.push(fv >= state.threshold ? 1 : 0);
+        totalArr.push(1);
+      } else {
+        precipitation.push(sum / wSum);
+        minArr.push(Math.min(...vals));
+        maxArr.push(Math.max(...vals));
+        agreeArr.push(vals.filter(v => v >= state.threshold).length);
+        totalArr.push(vals.length);
+      }
+    }
+
+    // Per-model 3-hour summary (12 x 15-min slots from curIdx)
+    const modelStats = ENSEMBLE.map(m => {
+      const arr = m15[`precipitation_${m.id}`];
+      if (!Array.isArray(arr)) return { ...m, available: false };
+      let total3h = 0;
+      let peak = 0;
+      let validCount = 0;
+      let firstWet = null;
+      for (let i = curIdx; i < Math.min(times.length, curIdx + 12); i += 1) {
+        const v = arr[i];
+        if (typeof v === 'number' && Number.isFinite(v)) {
+          validCount += 1;
+          total3h += v;
+          if (v > peak) peak = v;
+          if (firstWet === null && v >= state.threshold) firstWet = times[i];
+        }
+      }
+      if (!validCount) return { ...m, available: false };
+      return {
+        ...m,
+        available: true,
+        total3h,
+        peak,
+        firstWet,
+        willRain: peak >= state.threshold
+      };
+    });
+
+    // Blended hourly precipitation probability across models that report it
+    const probSeries = hTimes.map((_, i) => {
+      let sum = 0;
+      let wSum = 0;
+      for (const m of ENSEMBLE) {
+        const v = hourly[`precipitation_probability_${m.id}`]?.[i];
+        if (typeof v === 'number' && Number.isFinite(v)) {
+          sum += v * m.weight;
+          wSum += m.weight;
+        }
+      }
+      if (wSum > 0) return Math.round(sum / wSum);
+      const fb = hourly.precipitation_probability?.[i];
+      return typeof fb === 'number' && Number.isFinite(fb) ? Math.round(fb) : null;
+    });
+
+    // Circular vector average of 850 hPa steering wind (nearest hour)
+    let hIdx = hTimes.findIndex(t => t > nowSec);
+    if (hIdx < 0) hIdx = Math.max(0, hTimes.length - 1);
+    else hIdx = Math.max(0, hIdx - 1);
+
+    let uSum = 0;
+    let vSum = 0;
+    let windW = 0;
+    let windSource = '850 hPa';
+    for (const wm of WIND_WEIGHTS) {
+      const spd = hourly[`wind_speed_850hPa_${wm.id}`]?.[hIdx];
+      const dir = hourly[`wind_direction_850hPa_${wm.id}`]?.[hIdx];
+      if (typeof spd === 'number' && typeof dir === 'number' && Number.isFinite(spd) && Number.isFinite(dir)) {
+        const rad = dir * Math.PI / 180;
+        uSum += (-spd * Math.sin(rad)) * wm.weight;
+        vSum += (-spd * Math.cos(rad)) * wm.weight;
+        windW += wm.weight;
+      }
+    }
+    let steeringWind = null;
+    if (windW > 0) {
+      const u = uSum / windW;
+      const v = vSum / windW;
+      steeringWind = {
+        speedKmh: Math.hypot(u, v),
+        dirFromDeg: (Math.atan2(-u, -v) * 180 / Math.PI + 360) % 360,
+        source: windSource
+      };
+    } else if (typeof raw?.current?.wind_speed_10m === 'number' && typeof raw?.current?.wind_direction_10m === 'number') {
+      steeringWind = {
+        speedKmh: raw.current.wind_speed_10m,
+        dirFromDeg: raw.current.wind_direction_10m,
+        source: '10 m 地面風'
+      };
+    }
+
+    const rh = raw?.current?.relative_humidity_2m ??
+      hourly.relative_humidity_2m_jma_msm?.[hIdx] ??
+      hourly.relative_humidity_2m_ecmwf_ifs?.[hIdx] ??
+      hourly.relative_humidity_2m?.[hIdx] ??
+      null;
+
+    return {
+      syntheticData: {
+        latitude: raw.latitude,
+        longitude: raw.longitude,
+        minutely_15: {
+          time: times,
+          precipitation,
+          _ensemble: { min: minArr, max: maxArr, agree: agreeArr, total: totalArr }
+        },
+        hourly: {
+          time: hTimes,
+          precipitation_probability: probSeries
+        }
+      },
+      modelStats,
+      steeringWind,
+      rh: typeof rh === 'number' && Number.isFinite(rh) ? Math.round(rh) : null,
+      agreeArr,
+      totalArr,
+      curIdx
+    };
+  }
+
   analyze = function precisionAnalyze(data, meta) {
     const series = data?.minutely_15;
     if (!series?.time?.length) return { ...meta, current: false, next: null, stop: null, data };
@@ -95,6 +268,7 @@
     return {
       ...meta,
       current,
+      currentIndex,
       currentMm,
       currentTime: series.time[currentIndex],
       nextIndex,
@@ -105,6 +279,8 @@
       stopMinutes: stop ? Math.max(0, Math.round((stop * 1000 - Date.now()) / 60000)) : null,
       probability: nearestProbability(data.hourly, target),
       gridOffsetKm: Number.isFinite(data.latitude) ? km(meta.lat, meta.lon, data.latitude, data.longitude) : null,
+      radarDbz: 0,
+      radarMm15: 0,
       data
     };
   };
@@ -138,34 +314,20 @@
     return found.sort((a, b) => b.score - a.score)[0] || null;
   }
 
-  function support(all, time) {
-    if (!Number.isFinite(time)) return { count: 0, cells: 0 };
-    const hits = all.slice(1).filter(x => {
-      const t = x.current ? x.currentTime : x.next;
-      return t && Math.abs(t - time) <= 1800;
+  function uniqueGridCells(all) {
+    const set = new Set();
+    all.forEach(x => {
+      if (Number.isFinite(x.data?.latitude) && Number.isFinite(x.data?.longitude)) {
+        set.add(`${x.data.latitude.toFixed(3)},${x.data.longitude.toFixed(3)}`);
+      }
     });
-    const cells = new Set(hits.map(x => Number.isFinite(x.data?.latitude)
-      ? `${x.data.latitude.toFixed(3)},${x.data.longitude.toFixed(3)}` : x.id));
-    return { count: hits.length, cells: cells.size };
+    return set.size;
   }
 
-  function confidence(center, all, movement, projected = false) {
-    const target = center?.current ? center.currentTime : center?.next || movement?.projected;
-    const s = support(all, target);
-    const probability = center?.probability ?? Math.max(movement?.inner?.probability || 0, movement?.outer?.probability || 0);
-    let score = projected ? 30 : 45;
-    score += Math.min(25, (probability || 0) * 0.25) + Math.min(15, s.count * 1.8) + Math.min(8, s.cells * 1.5);
-    if (movement) score += 10;
-    if (center?.nextIndex >= 0 && sustained(center.data.minutely_15, center.nextIndex)) score += 8;
-    if ((center?.gridOffsetKm || 0) > 2) score -= Math.min(15, (center.gridOffsetKm - 2) * 4);
-    if (!state.pos?.manual && (state.pos?.accuracy || 0) > 200) {
-      score -= Math.min(15, (state.pos.accuracy - 200) / 100);
-    }
-    if (projected) score = Math.min(score, 68);
-    return Math.round(pClamp(score, 15, 95));
+  function confidenceText(score) {
+    const s = Math.round(pClamp(score, 15, 96));
+    return s >= 78 ? `高 ${s}%` : s >= 55 ? `中 ${s}%` : `低 ${s}%`;
   }
-
-  const confidenceText = score => score >= 78 ? `高 ${score}%` : score >= 55 ? `中 ${score}%` : `低 ${score}%`;
 
   function ringLabel(sample) {
     if (sample.ring === 0) return '中心點';
@@ -184,31 +346,34 @@
       btn.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
     });
 
-    let status;
-    if (sample.current) {
-      status = `目前正在下雨（${sample.currentMm.toFixed(2)} mm／15 分鐘）${sample.stop ? `，預估約 ${clock(sample.stop)} 轉乾` : '，暫無明確雨停時間'}`;
-    } else if (sample.next) {
-      status = `預估約 ${clock(sample.next)} 出現降雨（${sample.mm.toFixed(2)} mm／15 分鐘）`;
-    } else {
-      status = `目前無明顯降雨（現況 ${sample.currentMm ? sample.currentMm.toFixed(2) : '0.00'} mm）`;
+    const parts = [];
+    if (sample.radarDbz >= 10) {
+      parts.push(`實況雷達 <strong>${sample.radarDbz} dBZ</strong>（約 ${sample.radarMm15.toFixed(2)} mm／15 分鐘）`);
     }
-    const probText = sample.probability == null ? '' : `・降雨機率 ${sample.probability}%`;
-    const gridText = sample.gridOffsetKm != null ? `・格點偏移 ${sample.gridOffsetKm.toFixed(1)} km` : '';
-    detailEl.innerHTML = `<strong>${escapeHtml(ringLabel(sample))}</strong>：${escapeHtml(status)}${escapeHtml(probText)}${escapeHtml(gridText)}`;
+    if (sample.current) {
+      parts.push(`模式預報降雨中（${sample.currentMm.toFixed(2)} mm${sample.stop ? `，約 ${clock(sample.stop)} 轉乾` : ''}）`);
+    } else if (sample.next) {
+      parts.push(`模式約 ${clock(sample.next)} 有雨（${sample.mm.toFixed(2)} mm）`);
+    } else {
+      parts.push(`模式無明顯降雨（現況 ${sample.currentMm ? sample.currentMm.toFixed(2) : '0.00'} mm）`);
+    }
+    if (sample.probability != null) parts.push(`降雨機率 ${sample.probability}%`);
+    if (sample.gridOffsetKm != null) parts.push(`格點偏移 ${sample.gridOffsetKm.toFixed(1)} km`);
+    detailEl.innerHTML = `<strong>${escapeHtml(ringLabel(sample))}</strong>：${parts.join('・')}`;
   }
 
-  function updateRadarVector(movement) {
+  function updateRadarVector(bearingDeg) {
     const vector = $('radarVector');
     if (!vector) return;
-    if (movement && Number.isFinite(movement.bearing)) {
+    if (Number.isFinite(bearingDeg)) {
       vector.classList.remove('hidden');
-      vector.style.transform = `rotate(${movement.bearing}deg)`;
+      vector.style.transform = `rotate(${bearingDeg}deg)`;
     } else {
       vector.classList.add('hidden');
     }
   }
 
-  renderDots = function precisionDots(all, focus) {
+  renderDots = function precisionDots(all, focus, activeDbz = 18) {
     lastSamples = all;
     const defaultId = (focus && focus.id) || state.selectedSampleId || 'center';
     $('samples').innerHTML = all.map(x => {
@@ -216,12 +381,15 @@
       const radius = x.ring === 0 ? 0 : x.ring === 0.5 ? 20 : 35;
       const left = 50 + Math.sin(theta) * radius;
       const top = 50 - Math.cos(theta) * radius;
-      const wet = x.current || x.next;
-      const urgent = x.current || focus?.id === x.id;
+      const radarWet = x.radarDbz >= activeDbz;
+      const wet = x.current || x.next || radarWet;
+      const urgent = x.current || x.radarDbz >= Math.max(24, activeDbz + 4) || focus?.id === x.id;
+      const radarTag = x.radarDbz >= 10 ? `雷達 ${x.radarDbz} dBZ，` : '';
       let summary = '無明顯降雨';
       if (x.current) summary = `正在下雨${x.stop ? `，約 ${clock(x.stop)} 轉乾` : ''}`;
       else if (x.next) summary = `約 ${clock(x.next)} 出現降雨`;
-      const label = `${ringLabel(x)}：${summary}`;
+      else if (radarWet) summary = '偵測到實況回波';
+      const label = `${ringLabel(x)}：${radarTag}${summary}`;
       return `<button type="button" class="sample${wet ? ' wet' : ''}${urgent ? ' urgent' : ''}" data-id="${escapeHtml(x.id)}" style="left:${left}%;top:${top}%" aria-label="${escapeHtml(label)}" aria-pressed="false" title="${escapeHtml(label)}"></button>`;
     }).join('');
 
@@ -230,6 +398,120 @@
     });
     showSampleDetail(all.some(x => x.id === defaultId) ? defaultId : 'center');
   };
+
+  function renderWarnings(hazards, countyName) {
+    const el = $('cwaWarningBanner');
+    if (!el) return;
+    if (!hazards?.length) {
+      el.classList.add('hidden');
+      el.innerHTML = '';
+      return;
+    }
+    const isSevere = hazards.some(h => /豪雨|大雷雨|颱風|陸上警報/.test(h.label));
+    el.className = `warning-banner${isSevere ? ' severe' : ''}`;
+    const pills = hazards.map(h => {
+      const end = h.endTime && window.CWA_LIVE ? window.CWA_LIVE.formatIsoClock(h.endTime) : '';
+      return `<span class="warning-pill">${escapeHtml(h.label)}${end ? ` 至 ${end}` : ''}</span>`;
+    }).join('');
+    el.innerHTML = `<strong>中央氣象署特報（${escapeHtml(countyName || '')}）</strong>${pills}`;
+  }
+
+  function renderEvidence(gauges, modelStats, steeringWind, uniqueCells, fusionText, fusionTag) {
+    const metaEl = $('evidenceMeta');
+    const metaParts = [];
+    if (steeringWind && window.CWA_LIVE) {
+      metaParts.push(`${steeringWind.source}引導風：${window.CWA_LIVE.bearingToDir(steeringWind.dirFromDeg, true)} ${Math.round(steeringWind.speedKmh)} km/h`);
+    }
+    if (uniqueCells > 0) metaParts.push(`17 取樣點對應 ${uniqueCells} 個獨立格點`);
+    if (metaEl && metaParts.length) metaEl.textContent = metaParts.join('・');
+
+    const badgeEl = $('fusionBadge');
+    if (badgeEl && fusionTag) badgeEl.textContent = fusionTag;
+
+    const noteEl = $('fusionSummary');
+    if (noteEl) {
+      if (fusionText) {
+        noteEl.classList.remove('hidden');
+        noteEl.textContent = fusionText;
+      } else {
+        noteEl.classList.add('hidden');
+      }
+    }
+
+    const gaugeEl = $('gaugeList');
+    if (gaugeEl) {
+      if (!gauges?.length) {
+        const msg = state.pos && window.CWA_LIVE?.isInTaiwanRadar(state.pos.latitude, state.pos.longitude)
+          ? '暫時無法取得 CWA 雨量站實測，改以雷達與 4 模式判定。'
+          : '目前位置在台灣 CWA 雨量站範圍外，僅使用 4 模式系集。';
+        gaugeEl.innerHTML = `<div class="evidence-empty">${msg}</div>`;
+      } else {
+        gaugeEl.innerHTML = gauges.map(g => {
+          const isWet = g.p10 > 0 || g.p1h > 0;
+          const t = window.CWA_LIVE?.formatIsoClock(g.obsTime) || '';
+          return `<div class="gauge-row${g.p10 > 0 ? ' wet' : ''}">
+            <div class="gauge-name">
+              <strong>${escapeHtml(g.name)} <small style="display:inline;font-weight:500">(${g.distanceKm.toFixed(1)} km)</small></strong>
+              <small>${escapeHtml(g.county)}${escapeHtml(g.town)}${t ? `・${t}` : ''}</small>
+            </div>
+            <div class="gauge-vals">
+              <span class="${g.p10 > 0 ? 'wet' : ''}">10分<b>${g.p10.toFixed(1)}</b></span>
+              <span class="${isWet && g.p1h > 0 ? 'wet' : ''}">1時<b>${g.p1h.toFixed(1)}</b></span>
+              <span>24時<b>${g.p24.toFixed(1)}</b></span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+    }
+
+    const modelEl = $('modelGrid');
+    if (modelEl) {
+      if (!modelStats?.length) {
+        modelEl.innerHTML = '<div class="evidence-empty">暫無多模式資料。</div>';
+      } else {
+        modelEl.innerHTML = modelStats.map(m => {
+          if (!m.available) {
+            return `<div class="model-row">
+              <div class="model-name"><strong>${escapeHtml(m.label)}</strong><small>${escapeHtml(m.detail)}</small></div>
+              <span class="model-pill na">未涵蓋</span>
+            </div>`;
+          }
+          const pillClass = m.peak >= Math.max(0.5, state.threshold * 3) ? 'heavy' : m.willRain ? 'wet' : '';
+          const pillText = m.willRain ? (m.firstWet ? `${clock(m.firstWet)} 有雨` : '有雨') : '無雨';
+          return `<div class="model-row">
+            <div class="model-name"><strong>${escapeHtml(m.label)}</strong><small>${escapeHtml(m.detail)}・權重 ${Math.round(m.weight * 100)}%</small></div>
+            <div class="model-right">
+              <div class="model-mm">${m.total3h.toFixed(2)} mm<small>峰值 ${m.peak.toFixed(2)}</small></div>
+              <span class="model-pill ${pillClass}">${pillText}</span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+    }
+  }
+
+  function updateRadarMetaLine(radar) {
+    const line = $('radarMetaLine');
+    const text = $('radarMetaText');
+    if (!line || !text) return;
+    if (!radar || !state.pos || !window.CWA_LIVE?.isInTaiwanRadar(state.pos.latitude, state.pos.longitude)) {
+      line.classList.add('hidden');
+      return;
+    }
+    const t = window.CWA_LIVE.formatIsoClock(radar.obsTime);
+    text.textContent = `CWA 實況雷達${t ? ` ${t}` : ''}（6 座整合）`;
+    line.classList.remove('hidden');
+  }
+
+  window.refreshRadarOverlay = () => {
+    if (!state.pos || !window.CWA_LIVE) return;
+    window.CWA_LIVE.renderRadarCanvas($('radarCanvas'), lastRadarObj, state.pos.latitude, state.pos.longitude, state.radius);
+  };
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => window.refreshRadarOverlay(), 120);
+  });
 
   saveBackgroundConfig = async function precisionSaveConfig() {
     if (!state.pos) return;
@@ -245,14 +527,83 @@
     });
   };
 
-  function updatePositionLine(center) {
+  function updatePositionLine(center, countyName) {
     if (!state.pos) return;
     const grid = center?.gridOffsetKm != null ? `・格點偏移 ${center.gridOffsetKm.toFixed(1)} km` : '';
+    const region = !state.pos.manual && countyName ? `${countyName}・` : '';
     if (state.pos.manual) {
       $('position').textContent = `${state.pos.label}（${state.pos.latitude.toFixed(4)}, ${state.pos.longitude.toFixed(4)}・手動座標${grid}）`;
     } else {
-      $('position').textContent = `${state.pos.latitude.toFixed(4)}, ${state.pos.longitude.toFixed(4)}（定位精度約 ${state.pos.accuracy} m${grid}）`;
+      $('position').textContent = `${region}${state.pos.latitude.toFixed(4)}, ${state.pos.longitude.toFixed(4)}（定位精度約 ${state.pos.accuracy} m${grid}）`;
     }
+  }
+
+  async function fetchEnsembleCenter(lat, lon, signal) {
+    const url = new URL('https://api.open-meteo.com/v1/forecast');
+    url.searchParams.set('latitude', lat.toFixed(5));
+    url.searchParams.set('longitude', lon.toFixed(5));
+    url.searchParams.set('minutely_15', 'precipitation');
+    url.searchParams.set('hourly', 'precipitation_probability,wind_speed_850hPa,wind_direction_850hPa,relative_humidity_2m');
+    url.searchParams.set('current', 'precipitation,rain,weather_code,relative_humidity_2m,wind_speed_10m,wind_direction_10m');
+    url.searchParams.set('models', ENSEMBLE.map(m => m.id).join(','));
+    url.searchParams.set('forecast_minutely_15', '24');
+    url.searchParams.set('past_minutely_15', '1');
+    url.searchParams.set('forecast_hours', '8');
+    url.searchParams.set('timeformat', 'unixtime');
+    url.searchParams.set('timezone', 'auto');
+    url.searchParams.set('cell_selection', 'nearest');
+
+    const res = await fetch(url, { signal });
+    if (!res.ok) throw new Error(`系集預報回應 ${res.status}`);
+    return res.json();
+  }
+
+  async function fetchGridSamples(samples, signal) {
+    const useJma = samples.every(p => isInJmaMsm(p.lat, p.lon));
+    const buildUrl = model => {
+      const url = new URL('https://api.open-meteo.com/v1/forecast');
+      url.searchParams.set('latitude', samples.map(p => p.lat.toFixed(5)).join(','));
+      url.searchParams.set('longitude', samples.map(p => p.lon.toFixed(5)).join(','));
+      url.searchParams.set('minutely_15', 'precipitation');
+      url.searchParams.set('hourly', 'precipitation_probability');
+      if (model) url.searchParams.set('models', model);
+      url.searchParams.set('forecast_minutely_15', '24');
+      url.searchParams.set('past_minutely_15', '1');
+      url.searchParams.set('forecast_hours', '8');
+      url.searchParams.set('timeformat', 'unixtime');
+      url.searchParams.set('timezone', 'auto');
+      url.searchParams.set('cell_selection', 'nearest');
+      return url;
+    };
+
+    if (useJma) {
+      try {
+        const res = await fetch(buildUrl('jma_msm'), { signal });
+        if (res.ok) {
+          const raw = await res.json();
+          const arr = Array.isArray(raw) ? raw : [raw];
+          if (arr.length === samples.length && arr[0]?.minutely_15?.precipitation?.some(v => v !== null)) {
+            return arr;
+          }
+        }
+      } catch (e) {
+        if (e?.name === 'AbortError') throw e;
+      }
+    }
+
+    const res = await fetch(buildUrl(null), { signal });
+    if (!res.ok) throw new Error(`氣象服務回應 ${res.status}`);
+    const raw = await res.json();
+    const arr = Array.isArray(raw) ? raw : [raw];
+    if (arr.length !== samples.length) throw new Error('氣象取樣資料不完整');
+    return arr;
+  }
+
+  function withSoftTimeout(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise(resolve => setTimeout(() => resolve(null), ms))
+    ]);
   }
 
   forecast = async function precisionForecast(silent = false) {
@@ -261,128 +612,253 @@
     if (activeController) activeController.abort();
     activeController = new AbortController();
 
-    if (!silent) message('正在更新 17 點降雨預報…');
+    if (!silent) message('正在整合 CWA 雷達、雨量站與 4 模式預報…');
     setLoading(true);
 
     try {
+      const { latitude: lat, longitude: lon } = state.pos;
       const samples = buildSamples();
-      const url = new URL('https://api.open-meteo.com/v1/forecast');
-      url.searchParams.set('latitude', samples.map(p => p.lat.toFixed(5)).join(','));
-      url.searchParams.set('longitude', samples.map(p => p.lon.toFixed(5)).join(','));
-      url.searchParams.set('minutely_15', 'precipitation,weather_code');
-      url.searchParams.set('hourly', 'precipitation_probability');
-      url.searchParams.set('forecast_minutely_15', '24');
-      url.searchParams.set('forecast_hours', '8');
-      url.searchParams.set('past_minutely_15', '1');
-      url.searchParams.set('timeformat', 'unixtime');
-      url.searchParams.set('timezone', 'auto');
-      url.searchParams.set('cell_selection', 'nearest');
+      const inTaiwan = Boolean(window.CWA_LIVE?.isInTaiwanRadar(lat, lon));
 
-      const response = await fetch(url, { signal: activeController.signal });
-      if (!response.ok) throw new Error(`氣象服務回應 ${response.status}`);
-      const raw = await response.json();
+      const ensPromise = fetchEnsembleCenter(lat, lon, activeController.signal).catch(() => null);
+      const gridPromise = fetchGridSamples(samples, activeController.signal);
+      const radarPromise = inTaiwan ? withSoftTimeout(window.CWA_LIVE.fetchRadar().catch(() => null), 6000) : Promise.resolve(null);
+      const gaugePromise = inTaiwan ? withSoftTimeout(window.CWA_LIVE.fetchNearestGauges(lat, lon, 3).catch(() => ({ gauges: [], countyName: null })), 6000) : Promise.resolve({ gauges: [], countyName: null });
+
+      const [ensRaw, gridSets, radarObj, gaugeResult] = await Promise.all([
+        ensPromise,
+        gridPromise,
+        radarPromise,
+        gaugePromise
+      ]);
       if (seq !== forecastSeq) return;
 
-      const sets = Array.isArray(raw) ? raw : [raw];
-      if (sets.length !== samples.length) throw new Error('氣象取樣資料不完整');
+      const nowSec = Date.now() / 1000;
+      const gauges = gaugeResult?.gauges || [];
+      const countyName = state.pos.manual ? state.pos.label : gaugeResult?.countyName;
+      const hazards = inTaiwan && countyName
+        ? await withSoftTimeout(window.CWA_LIVE.fetchHazardsForCounty(countyName).catch(() => []), 3000) || []
+        : [];
+      if (seq !== forecastSeq) return;
 
-      const all = sets.map((data, i) => analyze(data, samples[i]));
+      const all = gridSets.map((data, i) => analyze(data, samples[i]));
+      const ensemble = ensRaw ? parseEnsembleCenter(ensRaw, nowSec) : null;
+      if (ensemble) {
+        all[0] = analyze(ensemble.syntheticData, samples[0]);
+      }
+
       const center = all[0];
+      const steeringWind = ensemble?.steeringWind || null;
+      const uniqueCells = uniqueGridCells(all);
+
+      lastRadarObj = radarObj;
+      if (window.CWA_LIVE) {
+        window.CWA_LIVE.renderRadarCanvas($('radarCanvas'), radarObj, lat, lon, state.radius);
+      }
+      updateRadarMetaLine(radarObj);
+
+      const radar = radarObj && window.CWA_LIVE
+        ? window.CWA_LIVE.analyzeRadar(radarObj, lat, lon, state.radius, samples, steeringWind, state.threshold)
+        : null;
+
+      if (radar?.sampleReads) {
+        all.forEach(pt => {
+          const r = radar.sampleReads[pt.id];
+          if (r) {
+            pt.radarDbz = r.dbz;
+            pt.radarMm15 = r.mm15;
+          }
+        });
+      }
+
+      const activeDbz = radar?.activeDbz || 18;
       const movement = trend(all, center?.next);
       const nearby = all.slice(1)
-        .filter(x => x.current || x.next)
-        .sort((a, b) => (a.current ? 0 : a.next) - (b.current ? 0 : b.next))[0];
-      const score = confidence(center, all, movement);
+        .filter(x => x.current || x.next || x.radarDbz >= activeDbz)
+        .sort((a, b) => (b.radarDbz - a.radarDbz) || ((a.current ? 0 : a.next || 1e18) - (b.current ? 0 : b.next || 1e18)))[0];
 
-      state.lastData = center?.data || null;
-      updatePositionLine(center);
-      renderTimeline(center?.data);
-      $('updated').textContent = `更新於 ${new Date().toLocaleTimeString('zh-TW', { hour12: false })}`;
+      const availModels = (ensemble?.modelStats || []).filter(m => m.available);
+      const totalModels = availModels.length || 1;
+      const agreeNow = ensemble ? ensemble.agreeArr[ensemble.curIdx] : (center.current ? 1 : 0);
+      const agreeAtNext = ensemble && center.nextIndex >= 0 ? ensemble.agreeArr[center.nextIndex] : (center.next ? 1 : 0);
+      const rainModels3h = availModels.filter(m => m.willRain).length;
 
-      if (center.current) {
-        updateRadarVector(movement);
-        renderDots(all, center);
-        setMetricLabels({ arrival: '預估雨停', direction: '目前位置', rain: '目前雨量', probability: '信心參考' });
-        $('dot').className = 'dot danger';
-        $('headline').textContent = center.stop ? `預計 ${center.stopMinutes} 分鐘後雨停` : '目前正在下雨';
-        $('sub').textContent = center.stop
-          ? `預估 ${clock(center.stop)} 起連續 45 分鐘低於乾燥門檻才判定雨停，避免短暫雨歇誤報。`
-          : '目前預報時段內尚未出現穩定的連續乾燥訊號。';
-        $('arrival').textContent = center.stop ? clock(center.stop) : '預報外';
-        $('direction').textContent = state.pos.manual ? state.pos.label : '中心';
-        $('rain').textContent = `${center.currentMm.toFixed(2)} mm`;
-        $('prob').textContent = confidenceText(score);
-        await alertWeather(center);
-      } else if (center.next) {
-        const arrival = movement
-          ? pClamp((center.next * 2 + movement.projected) / 3, center.next - 900, center.next + 900)
-          : center.next;
-        const minutes = Math.max(0, Math.round((arrival * 1000 - Date.now()) / 60000));
-        updateRadarVector(movement);
-        renderDots(all, movement?.inner || center);
-        setMetricLabels();
-        $('dot').className = `dot ${minutes <= state.lead ? 'danger' : 'warn'}`;
-        $('headline').textContent = minutes <= 0 ? '目前可能開始下雨' : `約 ${minutes} 分鐘後可能下雨`;
-        $('sub').textContent = movement
-          ? `中心預報與「${movement.direction}外圈 → 內圈」時序一致（約 ${Math.round(movement.speed)} km/h）；時間解析度約 ±15 分鐘。`
-          : '抵達時間以目前位置中心格點為主；周圍尚無明確移動方向。';
-        $('arrival').textContent = `${clock(arrival)} ±15分`;
-        $('direction').textContent = movement?.direction || '未明';
-        $('rain').textContent = `${center.mm.toFixed(2)} mm`;
-        $('prob').textContent = confidenceText(score);
-        await alertWeather({ ...center, next: arrival, minutes, direction: movement?.direction || '未明' });
-      } else {
-        const projected = trend(all, null);
-        if (projected) {
-          const pScore = confidence(center, all, projected, true);
-          const minutes = Math.max(0, Math.round((projected.projected * 1000 - Date.now()) / 60000));
-          updateRadarVector(projected);
-          renderDots(all, projected.inner);
-          setMetricLabels({ arrival: '可能接近', direction: '推測方向', rain: '鄰近雨量', probability: '信心參考' });
-          $('dot').className = 'dot warn';
-          $('headline').textContent = `雨勢可能由${projected.direction}接近`;
-          $('sub').textContent = '外圈到內圈出現合理時間差，但中心尚未預報降雨，因此只列為提前提示。';
-          $('arrival').textContent = `${clock(projected.projected)} 前後`;
-          $('direction').textContent = projected.direction;
-          $('rain').textContent = `${Math.max(projected.inner.mm || 0, projected.outer.mm || 0).toFixed(2)} mm`;
-          $('prob').textContent = confidenceText(pScore);
-          if (minutes <= state.lead && pScore >= 55) {
-            await alertWeather({
-              projected: true,
-              next: projected.projected,
-              minutes,
-              direction: projected.direction,
-              mm: Math.max(projected.inner.mm || 0, projected.outer.mm || 0)
-            });
-          } else {
-            await clearAppBadgeSafe();
-          }
-        } else if (nearby) {
-          updateRadarVector(null);
-          renderDots(all, nearby);
-          setMetricLabels({ arrival: '中心抵達', direction: '附近方向', rain: '鄰近雨量', probability: '判定' });
-          $('dot').className = 'dot warn';
-          $('headline').textContent = '附近有雨，中心尚未確認';
-          $('sub').textContent = '沒有足夠的內移時序證據；不會把附近降雨直接當成會抵達你的位置。';
-          $('arrival').textContent = '尚未確認';
-          $('direction').textContent = nearby.direction;
-          $('rain').textContent = `${(nearby.current ? nearby.currentMm : nearby.mm).toFixed(2)} mm`;
-          $('prob').textContent = '僅附近提示';
-          await clearAppBadgeSafe();
-        } else {
-          updateRadarVector(null);
-          renderDots(all, null);
-          setMetricLabels();
-          $('dot').className = 'dot safe';
-          $('headline').textContent = '目前範圍內無明顯降雨';
-          $('sub').textContent = '中心與內外雙圈共 17 點皆未達穩定降雨門檻。';
-          clearMetrics();
-          await clearAppBadgeSafe();
+      // Ground-truth gauge signals
+      const nearestGauge = gauges[0] || null;
+      const gaugeWetNow = Boolean(
+        (nearestGauge && nearestGauge.distanceKm <= 6 && nearestGauge.p10 >= 0.5) ||
+        gauges.filter(g => g.distanceKm <= 10 && g.p10 >= 0.5).length >= 2
+      );
+      const closeGauges = gauges.filter(g => g.distanceKm <= 6);
+      const gaugesAllDry = closeGauges.length >= 2 && closeGauges.every(g => g.p10 === 0 && g.p1h === 0);
+      const anyRecentGauge1h = gauges.some(g => g.distanceKm <= 10 && g.p1h >= 0.5);
+      const rh = ensemble?.rh;
+
+      // Radar frame age adjustment (conservative 0.5x up to 10 min)
+      let radarAgeMin = 0;
+      if (radar?.obsTime) {
+        const dt = new Date(radar.obsTime);
+        if (!Number.isNaN(dt.getTime())) radarAgeMin = pClamp((Date.now() - dt.getTime()) / 60000, 0, 20);
+      }
+      const radarTimeLabel = radar?.obsTime && window.CWA_LIVE ? window.CWA_LIVE.formatIsoClock(radar.obsTime) : '';
+      const radarCenterWet = Boolean(
+        radar && (
+          radar.center.dbz >= Math.max(24, activeDbz) ||
+          (radar.center.dbz >= activeDbz && (anyRecentGauge1h || (rh != null && rh >= 70) || center.current || agreeNow >= 2))
+        )
+      );
+      const radarVirga = Boolean(
+        radar && !gaugeWetNow && !radarCenterWet &&
+        radar.center.dbz >= activeDbz && radar.center.dbz < 24 &&
+        (gaugesAllDry || (rh != null && rh < 68))
+      );
+
+      let radarArrival = null;
+      if (radar?.upwindArrival) {
+        const adjEta = Math.max(1, Math.round(radar.upwindArrival.etaMinutes - Math.min(10, radarAgeMin * 0.5)));
+        if (adjEta <= Math.max(state.lead, 90)) {
+          radarArrival = { ...radar.upwindArrival, adjEta, arrivalTs: nowSec + adjEta * 60 };
         }
       }
 
+      const activeSources = [];
+      if (radar) activeSources.push('CWA雷達');
+      if (gauges.length) activeSources.push('雨量站');
+      if (totalModels > 1) activeSources.push(`${totalModels}模式`);
+      const fusionTag = activeSources.length ? activeSources.join(' + ') : '單模式';
+
+      state.lastData = center?.data || null;
+      updatePositionLine(center, countyName);
+      renderWarnings(hazards, countyName);
+      renderTimeline(center?.data);
+      $('updated').textContent = `更新於 ${new Date().toLocaleTimeString('zh-TW', { hour12: false })}`;
+
+      let fusionText = '';
+
+      if (gaugeWetNow || radarCenterWet) {
+        // Estimate stop time blending radar upwind clearing and ensemble dry start
+        const radarClearMin = radar?.upwindClear ? Math.max(3, Math.round(radar.upwindClear.clearMinutes - Math.min(8, radarAgeMin * 0.4))) : null;
+        const stopMin = radarClearMin != null && center.stopMinutes != null
+          ? Math.round((radarClearMin * 0.65) + (center.stopMinutes * 0.35))
+          : (radarClearMin ?? center.stopMinutes);
+        const stopTs = stopMin != null ? nowSec + stopMin * 60 : center.stop;
+        const estMm15 = Math.max(
+          gaugeWetNow && nearestGauge ? nearestGauge.p10 * 1.5 : 0,
+          radar ? radar.center.mm15 : 0,
+          center.currentMm
+        );
+        const conf = (gaugeWetNow && radarCenterWet) ? 94 : gaugeWetNow ? 90 : (radar.center.dbz >= 30 ? 86 : 78);
+
+        updateRadarVector(steeringWind?.dirFromDeg ?? movement?.bearing);
+        renderDots(all, center, activeDbz);
+        setMetricLabels({ arrival: '預估雨停', direction: '實測強度', rain: '估計雨量', probability: '信心參考' });
+        $('dot').className = 'dot danger';
+        $('headline').textContent = stopMin != null ? `預計 ${stopMin} 分鐘後雨停` : '目前正在下雨';
+        $('sub').textContent = gaugeWetNow
+          ? `最近雨量站「${nearestGauge.name}」（${nearestGauge.distanceKm.toFixed(1)} km）過去 10 分鐘實測 ${nearestGauge.p10.toFixed(1)} mm${radarCenterWet ? `，雷達回波 ${radar.center.dbz} dBZ` : ''}。`
+          : `CWA 雷達${radarTimeLabel ? ` ${radarTimeLabel} ` : ' '}偵測中心回波 ${radar.center.dbz} dBZ；${radarClearMin != null ? '已依逆風乾燥空隙與系集推估雨停。' : '逆風側仍見連續回波。'}`;
+        $('arrival').textContent = stopTs ? `${clock(stopTs)} 前後` : '預報外';
+        $('direction').textContent = radar?.center.dbz >= 10 ? `${radar.center.dbz} dBZ` : '測站確認';
+        $('rain').textContent = `${estMm15.toFixed(2)} mm`;
+        $('prob').textContent = confidenceText(conf);
+        fusionText = `判定依據：${gaugeWetNow ? '地面雨量站實測降雨' : 'CWA 雷達回波確認'}${radarClearMin != null ? `；逆風側約 ${radar.upwindClear.distanceKm.toFixed(1)} km 處出現乾燥帶` : ''}；未來 3 小時 ${rainModels3h}/${totalModels} 個模式預報有雨。`;
+        await alertWeather({ current: true, currentMm: estMm15, stop: stopTs, stopMinutes: stopMin });
+      } else if (radarArrival) {
+        const conf = 64 + (rainModels3h / totalModels) * 18 + (radarArrival.dbz >= 30 ? 8 : 0) + (anyRecentGauge1h ? 4 : 0);
+        updateRadarVector(radarArrival.bearing);
+        renderDots(all, nearby || center, activeDbz);
+        setMetricLabels({ arrival: '雷達預估抵達', direction: '移近方向', rain: '回波強度', probability: '信心參考' });
+        $('dot').className = `dot ${radarArrival.adjEta <= state.lead ? 'danger' : 'warn'}`;
+        $('headline').textContent = `約 ${radarArrival.adjEta} 分鐘後可能下雨`;
+        $('sub').textContent = `CWA 雷達${radarTimeLabel ? ` ${radarTimeLabel} ` : ' '}在${radarArrival.direction}方約 ${radarArrival.distanceKm.toFixed(1)} km 處測得 ${radarArrival.dbz} dBZ 回波，隨 ${Math.round(radarArrival.speedKmh)} km/h 引導氣流移近。`;
+        $('arrival').textContent = `${clock(radarArrival.arrivalTs)} 前後`;
+        $('direction').textContent = `${radarArrival.direction} ${radarArrival.distanceKm.toFixed(1)} km`;
+        $('rain').textContent = `${radarArrival.dbz} dBZ（${radarArrival.mm15.toFixed(2)} mm）`;
+        $('prob').textContent = confidenceText(conf);
+        fusionText = `判定依據：CWA 雷達實測逆風外推（非僅靠數值模式內插），並交叉比對 ${rainModels3h}/${totalModels} 個模式未來 3 小時預報。`;
+        if (radarArrival.adjEta <= state.lead) {
+          await alertWeather({ next: radarArrival.arrivalTs, minutes: radarArrival.adjEta, direction: radarArrival.direction, mm: radarArrival.mm15 });
+        } else {
+          await clearAppBadgeSafe();
+        }
+      } else if (radarVirga) {
+        updateRadarVector(steeringWind?.dirFromDeg);
+        renderDots(all, center, activeDbz);
+        setMetricLabels({ arrival: '地面實測', direction: '上方回波', rain: '相對濕度', probability: '判定' });
+        $('dot').className = 'dot warn';
+        $('headline').textContent = '上方有微弱高空回波';
+        $('sub').textContent = `雷達測得 ${radar.center.dbz} dBZ，但鄰近 ${closeGauges.length} 座地面雨量站皆為 0.0 mm，可能為未落地雨幡（virga）或極細毛毛雨。`;
+        $('arrival').textContent = '0.0 mm';
+        $('direction').textContent = `${radar.center.dbz} dBZ`;
+        $('rain').textContent = rh != null ? `${rh}%` : '—';
+        $('prob').textContent = '待觀察';
+        fusionText = `判定依據：透過 CWA 地面雨量站交叉驗證，避免把微弱高空回波誤報為明顯降雨。`;
+        await clearAppBadgeSafe();
+      } else if (center.next && (agreeAtNext >= 2 || totalModels === 1 || radar?.nearestEcho)) {
+        const arrival = movement
+          ? pClamp((center.next * 2 + movement.projected) / 3, center.next - 900, center.next + 900)
+          : center.next;
+        const minutes = Math.max(0, Math.round((arrival * 1000 - nowSec * 1000) / 60000));
+        const conf = 46 + (agreeAtNext / totalModels) * 32 + (radar?.nearestEcho ? 10 : 0) + (movement ? 6 : 0) - ((center.gridOffsetKm || 0) > 3 ? 6 : 0);
+        updateRadarVector(movement?.bearing ?? radar?.nearestEcho?.bearing ?? steeringWind?.dirFromDeg);
+        renderDots(all, movement?.inner || nearby || center, activeDbz);
+        setMetricLabels({ arrival: '預估抵達', direction: '模式共識', rain: '系集雨量', probability: '信心參考' });
+        $('dot').className = `dot ${minutes <= state.lead ? 'danger' : 'warn'}`;
+        $('headline').textContent = minutes <= 0 ? '目前可能開始下雨' : `約 ${minutes} 分鐘後可能下雨`;
+        $('sub').textContent = `${agreeAtNext}/${totalModels} 個數值模式在 ${clock(arrival)} 前後達降雨門檻${radar?.nearestEcho ? `；雷達另於${radar.nearestEcho.direction}方 ${radar.nearestEcho.distanceKm.toFixed(1)} km 測得 ${radar.nearestEcho.dbz} dBZ 回波` : '；目前雷達尚未見直指本區回波'}。`;
+        $('arrival').textContent = `${clock(arrival)} ±15分`;
+        $('direction').textContent = `${agreeAtNext}/${totalModels} 模式${movement ? `・${movement.direction}` : ''}`;
+        $('rain').textContent = `${center.mm.toFixed(2)} mm`;
+        $('prob').textContent = confidenceText(conf);
+        fusionText = `判定依據：${agreeAtNext}/${totalModels} 模式加權系集共識${radar ? '（雷達目前逆風側無強回波，持續追蹤）' : ''}。`;
+        await alertWeather({ ...center, next: arrival, minutes, direction: movement?.direction || '未明' });
+      } else if (center.next && totalModels >= 3 && agreeAtNext === 1) {
+        updateRadarVector(null);
+        renderDots(all, nearby || center, activeDbz);
+        setMetricLabels({ arrival: '可能時段', direction: '模式共識', rain: '系集雨量', probability: '信心參考' });
+        $('dot').className = 'dot warn';
+        $('headline').textContent = `零星降雨機率偏低（1/${totalModels} 模式）`;
+        $('sub').textContent = `僅 1 個模式在 ${clock(center.next)} 預報有雨，其餘 ${totalModels - 1} 個模式偏乾且雷達無直指回波，暫不發送高警戒通知。`;
+        $('arrival').textContent = clock(center.next);
+        $('direction').textContent = `1/${totalModels} 模式`;
+        $('rain').textContent = `${center.mm.toFixed(2)} mm`;
+        $('prob').textContent = confidenceText(34);
+        fusionText = `判定依據：多模式過濾單一離群預報，降低誤報率；可在下方檢視各模式明細。`;
+        await clearAppBadgeSafe();
+      } else if (radar?.nearestEcho || nearby) {
+        const ne = radar?.nearestEcho;
+        updateRadarVector(ne?.bearing ?? null);
+        renderDots(all, nearby || center, activeDbz);
+        setMetricLabels({ arrival: '中心抵達', direction: '附近方向', rain: ne ? '附近回波' : '鄰近雨量', probability: '判定' });
+        $('dot').className = 'dot warn';
+        $('headline').textContent = '附近有雨，目前未直指你的位置';
+        $('sub').textContent = ne
+          ? `CWA 雷達在${ne.direction}方約 ${ne.distanceKm.toFixed(1)} km 處偵測到 ${ne.dbz} dBZ 回波，但不在目前引導氣流正上風處。`
+          : '周圍格點有局部降雨訊號，但中心 4 模式系集與雷達皆未確認會抵達。';
+        $('arrival').textContent = '尚未確認';
+        $('direction').textContent = ne ? `${ne.direction} ${ne.distanceKm.toFixed(1)} km` : nearby.direction;
+        $('rain').textContent = ne ? `${ne.dbz} dBZ` : `${(nearby.current ? nearby.currentMm : nearby.mm).toFixed(2)} mm`;
+        $('prob').textContent = '僅附近提示';
+        fusionText = `判定依據：${ne ? 'CWA 雷達實測鄰近回波，上風向路徑安全' : '鄰近格點提示，中心系集偏乾'}。`;
+        await clearAppBadgeSafe();
+      } else {
+        updateRadarVector(null);
+        renderDots(all, null, activeDbz);
+        setMetricLabels({ arrival: '預估抵達', direction: '模式共識', rain: '預估雨量', probability: '信心參考' });
+        $('dot').className = 'dot safe';
+        $('headline').textContent = '目前範圍內無明顯降雨';
+        $('sub').textContent = `${radar ? 'CWA 雷達、' : ''}${gauges.length ? '鄰近雨量站與 ' : ''}${totalModels} 模式系集皆未達穩定降雨門檻。`;
+        $('arrival').textContent = '無';
+        $('direction').textContent = `${rainModels3h}/${totalModels} 有雨`;
+        $('rain').textContent = '0.00 mm';
+        $('prob').textContent = confidenceText(radar && gauges.length ? 88 : 74);
+        fusionText = `判定依據：${activeSources.join('、')} 交叉確認無明顯降雨訊號。`;
+        await clearAppBadgeSafe();
+      }
+
+      renderEvidence(gauges, ensemble?.modelStats || [], steeringWind, uniqueCells, fusionText, fusionTag);
       await saveBackgroundConfig();
-      if (!silent) message('偵測完成；中心抵達、雙圈方向與信心已交叉驗證。');
+      if (!silent) message(`偵測完成（${fusionTag}）。`);
     } catch (error) {
       if (error?.name === 'AbortError' || seq !== forecastSeq) return;
       $('dot').className = 'dot danger';
@@ -408,7 +884,7 @@
       return;
     }
     state.pos = candidate;
-    updatePositionLine(null);
+    updatePositionLine(null, null);
     setLocationChip(`GPS ±${candidate.accuracy} m`, false);
     setState('locationState', candidate.accuracy <= 100 ? '高精度' : '已開啟', candidate.accuracy <= 300 ? 'on' : 'wait');
     updateCityPickerUI();

@@ -299,13 +299,18 @@ function renderTimeline(data) {
   if (currentIdx < 0) currentIdx = Math.max(0, series.time.length - 1);
   else currentIdx = Math.max(0, currentIdx - 1);
 
+  const ens = series._ensemble || null;
   const items = [];
   for (let i = currentIdx; i < Math.min(series.time.length, currentIdx + 12); i += 1) {
     items.push({
       time: series.time[i],
       mm: +(series.precipitation[i] || 0),
       prob: nearestProbability(data.hourly, series.time[i]),
-      isNow: i === currentIdx
+      isNow: i === currentIdx,
+      minMm: ens?.min?.[i] ?? null,
+      maxMm: ens?.max?.[i] ?? null,
+      agree: ens?.agree?.[i] ?? null,
+      totalModels: ens?.total?.[i] ?? null
     });
   }
 
@@ -348,7 +353,10 @@ function renderTimeline(data) {
       ? `達降雨門檻（≥ ${state.threshold.toFixed(2)} mm）`
       : `低於降雨門檻（${state.threshold.toFixed(2)} mm）`;
     const probText = item.prob == null ? '' : `・降雨機率約 ${item.prob}%`;
-    detailEl.innerHTML = `<strong>${clock(item.time)}${item.isNow ? '（目前時段）' : ''}</strong>：預估 <strong>${item.mm.toFixed(2)} mm</strong>／15 分鐘，${status}${probText}`;
+    const ensText = item.totalModels && item.totalModels > 1
+      ? `（${item.totalModels} 模式範圍 ${item.minMm.toFixed(2)}–${item.maxMm.toFixed(2)} mm・${item.agree}/${item.totalModels} 達門檻）`
+      : '';
+    detailEl.innerHTML = `<strong>${clock(item.time)}${item.isNow ? '（目前時段）' : ''}</strong>：預估 <strong>${item.mm.toFixed(2)} mm</strong>／15 分鐘${ensText}，${status}${probText}`;
   };
 
   timelineEl.querySelectorAll('.slot').forEach(btn => {
@@ -707,6 +715,7 @@ function sync() {
       state[key] = +event.target.value;
       localStorage[store] = state[key];
       sync();
+      if (key === 'radius' && typeof window.refreshRadarOverlay === 'function') window.refreshRadarOverlay();
       if (key === 'threshold' && state.lastData) renderTimeline(state.lastData);
     });
     $(id).addEventListener('change', async () => {
@@ -748,8 +757,27 @@ window.addEventListener('online', () => {
   if (state.pos) forecast(true);
 });
 
+function initRadarToggle() {
+  const btn = $('toggleRadarEcho');
+  const canvas = $('radarCanvas');
+  if (!btn || !canvas) return;
+  let visible = localStorage.rainGuardShowRadar !== '0';
+  const apply = () => {
+    canvas.classList.toggle('hidden-echo', !visible);
+    btn.classList.toggle('active', visible);
+    btn.setAttribute('aria-pressed', visible ? 'true' : 'false');
+  };
+  apply();
+  btn.addEventListener('click', () => {
+    visible = !visible;
+    localStorage.rainGuardShowRadar = visible ? '1' : '0';
+    apply();
+  });
+}
+
 async function boot() {
   initCityPicker();
+  initRadarToggle();
   sync();
   const savedKey = await dbGet('lastAlert');
   if (savedKey) state.lastAlert = savedKey;

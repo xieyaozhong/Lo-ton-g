@@ -43,29 +43,57 @@ def official_is_closed(status: str) -> bool:
 
 
 def distance_for_date(county: dict[str, Any], typhoons: list[dict[str, Any]], date_iso: str) -> float | None:
-    distances: list[float] = []
-    for ty in typhoons:
-        for point in ty.get("track", []):
-            if point.get("kind") != "forecast":
-                continue
-            ts = str(point.get("time") or "")
-            if not ts.startswith(date_iso):
-                continue
-            lat, lon = point.get("lat"), point.get("lon")
-            if lat is None or lon is None:
-                continue
-            distances.append(base.haversine_km(county["lat"], county["lon"], float(lat), float(lon)))
-    return min(distances) if distances else None
+    return base.typhoon_distance_for_date(county, typhoons, date_iso)
 
 
-def confidence_for(day_offset: int, wx: dict[str, Any], distance: float | None) -> str:
+def model_agreement_for(county: dict[str, Any], wx: dict[str, Any], distance: float | None, ensemble_score: int) -> dict[str, Any]:
+    models = wx.get("models") if isinstance(wx, dict) else None
+    if not isinstance(models, dict) or not models:
+        return {"total": 0, "agree": 0, "band": "single"}
+    scores: list[int] = []
+    for m_wx in models.values():
+        if not isinstance(m_wx, dict):
+            continue
+        sub = {
+            "precip_mm": m_wx.get("p") if m_wx.get("p") is not None else wx.get("precip_mm"),
+            "wind_kmh": m_wx.get("w") if m_wx.get("w") is not None else wx.get("wind_kmh"),
+            "gust_kmh": m_wx.get("g") if m_wx.get("g") is not None else wx.get("gust_kmh"),
+        }
+        sc, _ = base.risk_score(county, sub, distance)
+        scores.append(sc)
+    if not scores:
+        return {"total": 0, "agree": 0, "band": "single"}
+    target_band = "high" if ensemble_score >= 55 else ("mid" if ensemble_score >= 30 else "low")
+    agree = sum(
+        1 for sc in scores
+        if (target_band == "high" and sc >= 45)
+        or (target_band == "mid" and 20 <= sc <= 70)
+        or (target_band == "low" and sc < 35)
+    )
+    return {
+        "total": len(scores),
+        "agree": agree,
+        "min_score": min(scores),
+        "max_score": max(scores),
+        "band": target_band,
+    }
+
+
+def confidence_for(day_offset: int, wx: dict[str, Any], distance: float | None, agreement: dict[str, Any] | None = None) -> str:
     if not wx:
         return "低"
-    if day_offset == 1 and distance is not None:
-        return "較高"
+    total = (agreement or {}).get("total", 0)
+    agree = (agreement or {}).get("agree", 0)
+    ratio = (agree / total) if total > 0 else 0.5
     if day_offset == 1:
+        if distance is not None and ratio >= 0.75:
+            return "高"
+        if distance is not None or ratio >= 0.75:
+            return "較高"
+        return "中" if ratio >= 0.5 else "中低"
+    if distance is not None and ratio >= 0.75:
         return "中"
-    return "中低" if distance is not None else "較低"
+    return "中低" if ratio >= 0.5 else "較低"
 
 
 def weather_from_daily(daily: dict[str, Any]) -> dict[str, dict[str, float | None]]:
@@ -150,21 +178,27 @@ def build() -> None:
                 wx = prev_weather.get((date_iso, county["name"]), {})
             distance = distance_for_date(county, typhoons, date_iso)
             score, reasons = base.risk_score(county, wx, distance)
+            agreement = model_agreement_for(county, wx, distance, score)
             status = status_map.get(county["name"], "")
             official = official_is_closed(status) and status_matches_date(status, date_iso)
             likelihood = 100 if official else likelihood_from_score(score)
             if official:
                 reasons = ["官方已公告該日停班或停課"] + reasons
+            compact_wx = {
+                k: wx[k] for k in ("precip_mm", "wind_kmh", "gust_kmh", "models_used", "precip_range", "wind_range", "gust_range")
+                if k in wx
+            }
             counties.append({
                 "county": county["name"],
                 "date": date_iso,
                 "day_offset": day_offset,
                 "risk_score": score,
                 "likelihood_pct": likelihood,
-                "confidence": confidence_for(day_offset, wx, distance),
+                "confidence": confidence_for(day_offset, wx, distance, agreement),
+                "model_agreement": agreement,
                 "official": official,
                 "official_status": status if official else "",
-                "weather": wx,
+                "weather": compact_wx,
                 "closest_track_km": round(distance, 1) if distance is not None else None,
                 "reasons": reasons[:4],
             })
@@ -173,11 +207,12 @@ def build() -> None:
 
     prev_updated = (data.get("holiday_outlook") or {}).get("updated_at")
     data["holiday_outlook"] = {
-        "model": "heuristic-v1",
+        "model": "heuristic-ensemble-v2",
+        "models": [m[2] for m in base.ENSEMBLE_MODELS],
         "updated_at": base.now_taipei().isoformat(timespec="seconds") if any_fresh and not weather_errors else (prev_updated or base.now_taipei().isoformat(timespec="seconds")),
         "non_typhoon": len(typhoons) == 0,
         "days": days,
-        "note": "模型估計可能性由公開風雨預報、停班停課參考門檻與官方颱風預測中心距離轉換而成，並非經歷史樣本校準的統計機率。",
+        "note": "模型估計可能性採 4 模式加權系集（JMA-MSM／ECMWF／ICON／GFS）與逐小時內插颱風路徑距離，套用原本停班停課參考門檻公式產生，並非經歷史樣本校準的統計機率。",
     }
     health = data.setdefault("health", {})
     health["holiday_weather_error_count"] = len(weather_errors)

@@ -32,7 +32,17 @@ JMA_FEED = "https://www.data.jma.go.jp/developer/xml/feed/extra.xml"
 DGPA_URL = "https://www.dgpa.gov.tw/typh/daily/nds.html?uid=31"
 CWA_TYPHOON_URL = "https://www.cwa.gov.tw/V8/C/P/Typhoon/TY_WARN.html"
 CWA_ROUTE_URL = "https://www.cwa.gov.tw/V8/C/P/Typhoon/PTA.html"
+CWA_HAZARDS_URL = "https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Warning/W-C0033-001.json"
+CWA_RAIN_OBS_URL = "https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Observation/O-A0002-001.json"
+CWA_WX_OBS_URL = "https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Observation/O-A0003-001.json"
 OPEN_METEO = "https://api.open-meteo.com/v1/forecast"
+
+ENSEMBLE_MODELS: list[tuple[str, float, str]] = [
+    ("jma_msm", 0.35, "JMA-MSM"),
+    ("ecmwf_ifs", 0.32, "ECMWF"),
+    ("icon_seamless", 0.18, "ICON"),
+    ("gfs_seamless", 0.15, "GFS"),
+]
 
 COUNTIES = [
     {"name": "基隆市", "lat": 25.1283, "lon": 121.7419, "rain": 200},
@@ -322,13 +332,53 @@ def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
     return 2 * r * math.asin(math.sqrt(a))
 
 
+def _parse_iso_taipei(value: str | None) -> datetime | None:
+    if not value:
+        return None
+    try:
+        return datetime.fromisoformat(str(value).replace("Z", "+00:00")).astimezone(TZ_TAIPEI)
+    except ValueError:
+        return None
+
+
 def typhoon_distance_for_date(county: dict[str, Any], typhoons: list[dict[str, Any]], target_date: str) -> float | None:
+    """Compute minimum distance (km) on target_date using hourly linear track interpolation."""
+    try:
+        day_start = datetime.fromisoformat(f"{target_date}T00:00:00+08:00")
+    except ValueError:
+        return None
+    day_end = day_start + timedelta(hours=23, minutes=59, seconds=59)
+
     distances: list[float] = []
     for ty in typhoons:
-        for p in ty.get("track", []):
-            ts = p.get("time")
-            if ts and ts.startswith(target_date):
-                distances.append(haversine_km(county["lat"], county["lon"], p["lat"], p["lon"]))
+        pts: list[tuple[datetime, float, float]] = []
+        for p in ty.get("track", []) or []:
+            dt = _parse_iso_taipei(p.get("time"))
+            lat, lon = p.get("lat"), p.get("lon")
+            if dt is not None and lat is not None and lon is not None:
+                pts.append((dt, float(lat), float(lon)))
+        pts.sort(key=lambda item: item[0])
+        if not pts:
+            continue
+
+        # Check discrete fixes on target_date
+        for dt, lat, lon in pts:
+            if day_start <= dt <= day_end:
+                distances.append(haversine_km(county["lat"], county["lon"], lat, lon))
+
+        # Interpolate hourly along every segment spanning across or inside target_date
+        for (t0, lat0, lon0), (t1, lat1, lon1) in zip(pts, pts[1:]):
+            span = (t1 - t0).total_seconds()
+            if span <= 0 or t1 < day_start or t0 > day_end:
+                continue
+            steps = max(1, int(math.ceil(span / 3600.0)))
+            for s in range(1, steps):
+                frac = s / steps
+                ts = t0 + timedelta(seconds=span * frac)
+                if day_start <= ts <= day_end:
+                    ilat = lat0 + (lat1 - lat0) * frac
+                    ilon = lon0 + (lon1 - lon0) * frac
+                    distances.append(haversine_km(county["lat"], county["lon"], ilat, ilon))
     return min(distances) if distances else None
 
 
@@ -358,31 +408,257 @@ def fetch_open_meteo(county: dict[str, Any]) -> dict[str, Any]:
     return parse_open_meteo_daily(daily)
 
 
+def _weighted_avg(pairs: list[tuple[float, float]]) -> float | None:
+    valid = [(v, w) for v, w in pairs if v is not None and math.isfinite(v)]
+    if not valid:
+        return None
+    total_w = sum(w for _, w in valid)
+    return round(sum(v * w for v, w in valid) / total_w, 1) if total_w > 0 else None
+
+
+def parse_ensemble_daily(daily: dict[str, Any]) -> dict[str, Any]:
+    days: dict[str, Any] = {}
+    times = daily.get("time", []) or []
+    for i, day in enumerate(times):
+        def pick_raw(key: str) -> float | None:
+            values = daily.get(key, []) or []
+            if i >= len(values) or values[i] is None:
+                return None
+            try:
+                return float(values[i])
+            except (TypeError, ValueError):
+                return None
+
+        precip_pairs: list[tuple[float, float]] = []
+        wind_pairs: list[tuple[float, float]] = []
+        gust_pairs: list[tuple[float, float]] = []
+        per_model: dict[str, dict[str, float | None]] = {}
+
+        for model_id, weight, label in ENSEMBLE_MODELS:
+            pv = pick_raw(f"precipitation_sum_{model_id}")
+            wv = pick_raw(f"wind_speed_10m_max_{model_id}")
+            gv = pick_raw(f"wind_gusts_10m_max_{model_id}")
+            if pv is not None:
+                precip_pairs.append((pv, weight))
+            if wv is not None:
+                wind_pairs.append((wv, weight))
+            if gv is not None:
+                gust_pairs.append((gv, weight))
+            if pv is not None or wv is not None or gv is not None:
+                per_model[label] = {
+                    "p": round(pv, 1) if pv is not None else None,
+                    "w": round(wv, 1) if wv is not None else None,
+                    "g": round(gv, 1) if gv is not None else None,
+                }
+
+        # Fallback to unsuffixed keys (single best_match)
+        if not per_model:
+            pv = pick_raw("precipitation_sum")
+            wv = pick_raw("wind_speed_10m_max")
+            gv = pick_raw("wind_gusts_10m_max")
+            if pv is not None or wv is not None or gv is not None:
+                days[str(day)] = {
+                    "precip_mm": round(pv, 1) if pv is not None else None,
+                    "wind_kmh": round(wv, 1) if wv is not None else None,
+                    "gust_kmh": round(gv, 1) if gv is not None else None,
+                    "models_used": ["best_match"],
+                }
+            continue
+
+        entry: dict[str, Any] = {
+            "precip_mm": _weighted_avg(precip_pairs),
+            "wind_kmh": _weighted_avg(wind_pairs),
+            "gust_kmh": _weighted_avg(gust_pairs),
+            "models_used": list(per_model.keys()),
+            "models": per_model,
+        }
+        if len(precip_pairs) >= 2:
+            vals = [v for v, _ in precip_pairs]
+            entry["precip_range"] = [round(min(vals), 1), round(max(vals), 1)]
+        if len(wind_pairs) >= 2:
+            vals = [v for v, _ in wind_pairs]
+            entry["wind_range"] = [round(min(vals), 1), round(max(vals), 1)]
+        if len(gust_pairs) >= 2:
+            vals = [v for v, _ in gust_pairs]
+            entry["gust_range"] = [round(min(vals), 1), round(max(vals), 1)]
+        days[str(day)] = entry
+    return days
+
+
 def fetch_open_meteo_batch(counties: list[dict[str, Any]]) -> tuple[dict[str, dict[str, Any]], list[str]]:
-    """Fetch daily forecast for all counties in a single Open-Meteo request."""
-    params = {
+    """Fetch 4-model ensemble daily forecast for all counties in one Open-Meteo call."""
+    base_params = {
         "latitude": ",".join(str(c["lat"]) for c in counties),
         "longitude": ",".join(str(c["lon"]) for c in counties),
         "daily": "precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max",
         "forecast_days": 3,
         "timezone": "Asia/Taipei",
+        "cell_selection": "nearest",
     }
     errors: list[str] = []
+    payload = None
     try:
-        payload = get(OPEN_METEO, params=params).json()
+        ens_params = {**base_params, "models": ",".join(m[0] for m in ENSEMBLE_MODELS)}
+        payload = get(OPEN_METEO, params=ens_params).json()
     except Exception as exc:
-        return {}, [f"batch: {exc}"]
+        errors.append(f"ensemble-fallback: {exc}")
+        try:
+            payload = get(OPEN_METEO, params=base_params).json()
+            errors.clear()
+        except Exception as exc2:
+            return {}, [f"batch: {exc2}"]
 
     rows = payload if isinstance(payload, list) else [payload]
     out: dict[str, dict[str, Any]] = {}
     for i, county in enumerate(counties):
         row = rows[i] if i < len(rows) else {}
-        parsed = parse_open_meteo_daily(row.get("daily", {}) if isinstance(row, dict) else {})
+        parsed = parse_ensemble_daily(row.get("daily", {}) if isinstance(row, dict) else {})
         if parsed:
             out[county["name"]] = parsed
         else:
             errors.append(f"{county['name']}: no daily weather")
     return out, errors
+
+
+def _safe_float(value: Any, min_val: float = -0.001, max_val: float = 5000.0) -> float | None:
+    try:
+        fv = float(value)
+    except (TypeError, ValueError):
+        return None
+    if not math.isfinite(fv) or fv < min_val or fv > max_val:
+        return None
+    return fv
+
+
+def fetch_cwa_hazards() -> tuple[dict[str, list[dict[str, str]]], str | None]:
+    """Fetch active CWA weather warnings (W-C0033-001) keyed by county name."""
+    raw = get(CWA_HAZARDS_URL).json()
+    root = raw.get("cwaopendata", {})
+    sent = root.get("sent")
+    locs = (root.get("dataset") or {}).get("location") or []
+    if isinstance(locs, dict):
+        locs = [locs]
+    valid_names = {c["name"] for c in COUNTIES}
+    out: dict[str, list[dict[str, str]]] = {}
+    for loc in locs:
+        if not isinstance(loc, dict):
+            continue
+        county = normalize_county(str(loc.get("locationName") or ""))
+        if county not in valid_names:
+            continue
+        hc = loc.get("hazardConditions")
+        if not isinstance(hc, dict):
+            continue
+        hz_list = hc.get("hazards")
+        if not hz_list:
+            continue
+        if isinstance(hz_list, dict):
+            hz_list = [hz_list]
+        items: list[dict[str, str]] = []
+        seen: set[str] = set()
+        for hz in hz_list:
+            if not isinstance(hz, dict):
+                continue
+            info = hz.get("info") or {}
+            phen = str(info.get("phenomena") or "").strip()
+            sig = str(info.get("significance") or "").strip()
+            label = f"{phen}{sig}"
+            if not label or label in seen:
+                continue
+            seen.add(label)
+            vt = hz.get("validTime") or {}
+            items.append({
+                "label": label,
+                "phenomena": phen,
+                "significance": sig,
+                "end_time": str(vt.get("endTime") or ""),
+            })
+        if items:
+            out[county] = items
+    return out, sent
+
+
+def fetch_cwa_observations() -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Aggregate live per-county peak wind/gust (O-A0003-001) and rainfall (O-A0002-001)."""
+    valid_names = {c["name"] for c in COUNTIES}
+    obs: dict[str, dict[str, Any]] = {}
+    errors: list[str] = []
+
+    try:
+        o3 = get(CWA_WX_OBS_URL).json()
+        stations = ((o3.get("cwaopendata") or {}).get("dataset") or {}).get("Station") or []
+        if isinstance(stations, dict):
+            stations = [stations]
+        # Prefer populated-elevation stations (<= 1200 m) to avoid alpine-peak wind skew.
+        plain_best: dict[str, tuple[float, dict[str, Any]]] = {}
+        any_best: dict[str, tuple[float, dict[str, Any]]] = {}
+        for st in stations:
+            if not isinstance(st, dict):
+                continue
+            geo = st.get("GeoInfo") or {}
+            county = normalize_county(str(geo.get("CountyName") or ""))
+            if county not in valid_names:
+                continue
+            alt = _safe_float(geo.get("StationAltitude"), -100.0, 5000.0)
+            we = st.get("WeatherElement") or {}
+            wind_ms = _safe_float(we.get("WindSpeed"), 0.0, 120.0)
+            max10_ms = _safe_float((we.get("Max10MinAverage") or {}).get("WindSpeed"), 0.0, 120.0)
+            gust_ms = _safe_float((we.get("GustInfo") or {}).get("PeakGustSpeed"), 0.0, 150.0)
+            temp_c = _safe_float(we.get("AirTemperature"), -20.0, 50.0)
+            metric = gust_ms if gust_ms is not None else (max10_ms if max10_ms is not None else wind_ms)
+            if metric is None:
+                continue
+            rec = {
+                "wind_station": str(st.get("StationName") or ""),
+                "wind_kmh": round((max10_ms if max10_ms is not None else wind_ms) * 3.6, 1) if (max10_ms is not None or wind_ms is not None) else None,
+                "gust_kmh": round(gust_ms * 3.6, 1) if gust_ms is not None else None,
+                "temp_c": round(temp_c, 1) if temp_c is not None else None,
+                "obs_time": str((st.get("ObsTime") or {}).get("DateTime") or ""),
+            }
+            if county not in any_best or metric > any_best[county][0]:
+                any_best[county] = (metric, rec)
+            if (alt is None or alt <= 1200.0) and (county not in plain_best or metric > plain_best[county][0]):
+                plain_best[county] = (metric, rec)
+        for county in valid_names:
+            chosen = plain_best.get(county) or any_best.get(county)
+            if chosen:
+                obs.setdefault(county, {}).update(chosen[1])
+    except Exception as exc:
+        errors.append(f"O-A0003: {exc}")
+
+    try:
+        o2 = get(CWA_RAIN_OBS_URL).json()
+        stations = ((o2.get("cwaopendata") or {}).get("dataset") or {}).get("Station") or []
+        if isinstance(stations, dict):
+            stations = [stations]
+        rain_best: dict[str, tuple[float, float, dict[str, Any]]] = {}
+        for st in stations:
+            if not isinstance(st, dict):
+                continue
+            geo = st.get("GeoInfo") or {}
+            county = normalize_county(str(geo.get("CountyName") or ""))
+            if county not in valid_names:
+                continue
+            re_el = st.get("RainfallElement") or {}
+            r1 = _safe_float((re_el.get("Past1hr") or {}).get("Precipitation"), 0.0, 1000.0)
+            r24 = _safe_float((re_el.get("Past24hr") or {}).get("Precipitation"), 0.0, 3000.0)
+            if r1 is None and r24 is None:
+                continue
+            key = (r1 or 0.0, r24 or 0.0)
+            cur = rain_best.get(county)
+            if cur is None or key > (cur[0], cur[1]):
+                rain_best[county] = (key[0], key[1], {
+                    "rain_station": str(st.get("StationName") or ""),
+                    "rain_1h_mm": round(r1, 1) if r1 is not None else None,
+                    "rain_24h_mm": round(r24, 1) if r24 is not None else None,
+                    "rain_time": str((st.get("ObsTime") or {}).get("DateTime") or ""),
+                })
+        for county, (_, _, rec) in rain_best.items():
+            obs.setdefault(county, {}).update(rec)
+    except Exception as exc:
+        errors.append(f"O-A0002: {exc}")
+
+    return obs, errors
 
 
 def risk_score(county: dict[str, Any], wx: dict[str, Any], distance_km: float | None) -> tuple[int, list[str]]:
@@ -494,10 +770,14 @@ def build(existing: dict[str, Any] | None = None) -> dict[str, Any]:
         if official_is_closed(status):
             score = 100
             reasons = ["人事行政總處已公告停班或停課"] + reasons
+        compact_wx = {
+            k: wx[k] for k in ("precip_mm", "wind_kmh", "gust_kmh", "models_used", "precip_range", "wind_range", "gust_range")
+            if k in wx
+        } if isinstance(wx, dict) else {}
         predictions.append({
             "county": county["name"], "lat": county["lat"], "lon": county["lon"],
             "score": score, "level": risk_level(score), "predicted": score >= 55,
-            "official_status": status, "weather": wx,
+            "official_status": status, "weather": compact_wx,
             "closest_track_km": round(distance, 1) if distance is not None else None,
             "rain_reference_mm": county["rain"],
             "mountain_rain_reference_mm": county.get("mountain_rain"),
@@ -542,6 +822,9 @@ def build(existing: dict[str, Any] | None = None) -> dict[str, Any]:
         payload["typhoon_updated_at"] = prev["typhoon_updated_at"]
     if prev.get("typhoon_source"):
         payload["typhoon_source"] = prev["typhoon_source"]
+    for keep_key in ("hazards", "hazards_updated_at", "observations", "observations_updated_at"):
+        if keep_key in prev:
+            payload[keep_key] = prev[keep_key]
     return payload
 
 
