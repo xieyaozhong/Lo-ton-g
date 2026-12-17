@@ -1,7 +1,7 @@
 'use strict';
 
 const CACHE_PREFIX = 'rain-guard-';
-const CACHE = `${CACHE_PREFIX}v8`;
+const CACHE = `${CACHE_PREFIX}v9`;
 const ASSETS = [
   './',
   './index.html',
@@ -12,8 +12,11 @@ const ASSETS = [
   './precision.js',
   './compass.js',
   './manifest.webmanifest',
-  './icons/rain-guard.svg'
+  './icons/rain-guard.svg',
+  './icons/rain-guard-180.png',
+  './icons/rain-guard-192.png'
 ];
+const NETWORK_TIMEOUT_MS = 4000;
 const BG_MODELS = [
   { id: 'jma_msm', weight: 0.38 },
   { id: 'ecmwf_ifs', weight: 0.30 },
@@ -43,17 +46,36 @@ function cleanCacheKey(url) {
   return `${url.origin}${url.pathname}`;
 }
 
-async function networkFirst(request, cacheKey) {
-  try {
-    const fresh = await fetch(request, { cache: 'no-cache' });
+async function matchCached(request, cacheKey) {
+  return await caches.match(request) ||
+    await caches.match(cacheKey, { ignoreSearch: true }) ||
+    await caches.match(request, { ignoreSearch: true });
+}
+
+// Network first, but on a weak signal fall back to the cached copy after a few seconds
+// (the network response still refreshes the cache in the background).
+async function networkFirst(event, request, cacheKey) {
+  const network = fetch(request, { cache: 'no-cache' }).then(async fresh => {
     if (fresh && fresh.ok && fresh.type === 'basic') {
       const cache = await caches.open(CACHE);
-      cache.put(cacheKey, fresh.clone()).catch(() => {});
+      await cache.put(cacheKey, fresh.clone()).catch(() => {});
     }
     return fresh;
+  });
+  try {
+    const first = await Promise.race([
+      network,
+      new Promise(resolve => setTimeout(() => resolve(null), NETWORK_TIMEOUT_MS))
+    ]);
+    if (first) return first;
+    const cached = await matchCached(request, cacheKey);
+    if (cached) {
+      event.waitUntil(network.catch(() => {}));
+      return cached;
+    }
+    return await network;
   } catch (error) {
-    const cached = await caches.match(cacheKey, { ignoreSearch: true }) ||
-      await caches.match(request, { ignoreSearch: true });
+    const cached = await matchCached(request, cacheKey);
     if (cached) return cached;
     throw error;
   }
@@ -104,18 +126,18 @@ self.addEventListener('fetch', event => {
     const isRainGuardNav = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
     if (!isRainGuardNav) return;
     event.respondWith(
-      networkFirst(request, './index.html').catch(() => caches.match('./index.html'))
+      networkFirst(event, request, './index.html').catch(() => caches.match('./index.html'))
     );
     return;
   }
 
-  const key = cleanCacheKey(url);
+  const key = url.search ? request.url : cleanCacheKey(url);
   if (url.pathname.endsWith('.svg') || url.pathname.endsWith('.png') || url.pathname.endsWith('.webp')) {
     event.respondWith(cacheFirst(request, key));
     return;
   }
 
-  event.respondWith(networkFirst(request, key));
+  event.respondWith(networkFirst(event, request, key));
 });
 
 function openDB() {

@@ -193,6 +193,11 @@
     ctx.drawImage(img, sx0, sy0, sx1 - sx0, sy1 - sy0, dx, dy, dw, dh);
   }
 
+  // The composite PNG is the ~0.0125° (≈1.3 km) QPESUMS grid blown up with hard edges,
+  // so a zoomed crop looks blocky. Sample it at ~2 px per grid cell, then upscale smoothly.
+  const NATIVE_CELL_DEG = 0.0125;
+  let smoothCanvas = null;
+
   function renderRadarCanvas(canvas, radar, centerLat, centerLon, displayRadiusKm) {
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
@@ -203,7 +208,28 @@
     }
     // Outer ring of the 17 dots is at 35% of radar box = 70% of radius, so edge = displayRadiusKm / 0.7.
     const edgeKm = displayRadiusKm / 0.7;
-    drawGeoCrop(ctx, canvas.width, radar, centerLat, centerLon, edgeKm, true);
+    const size = canvas.width;
+    const spanDegLon = (2 * edgeKm) / (KM_PER_DEG_LAT * Math.max(0.2, Math.cos(centerLat * Math.PI / 180)));
+    const cells = spanDegLon / NATIVE_CELL_DEG;
+    const small = Math.max(8, Math.min(size, Math.round(cells * 2)));
+    if (small >= size / 2) {
+      drawGeoCrop(ctx, size, radar, centerLat, centerLon, edgeKm, true);
+      return;
+    }
+    if (!smoothCanvas) smoothCanvas = document.createElement('canvas');
+    smoothCanvas.width = small;
+    smoothCanvas.height = small;
+    const sctx = smoothCanvas.getContext('2d');
+    if (!sctx) {
+      drawGeoCrop(ctx, size, radar, centerLat, centerLon, edgeKm, true);
+      return;
+    }
+    sctx.imageSmoothingQuality = 'high';
+    drawGeoCrop(sctx, small, radar, centerLat, centerLon, edgeKm, true);
+    ctx.clearRect(0, 0, size, size);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(smoothCanvas, 0, 0, small, small, 0, 0, size, size);
   }
 
   function analyzeRadar(radar, centerLat, centerLon, displayRadiusKm, samples, steeringWind, thresholdMm15) {
