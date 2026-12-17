@@ -41,8 +41,32 @@ jobs:
       - name: Refresh slower county weather model when due
         shell: bash
         run: |
-          minute=$(date -u +%M)
-          if [ ! -f data/typhoon-dashboard.json ] || [ $((10#$minute % 30)) -eq 0 ]; then
+          due=$(python - <<'PY'
+          import json
+          from datetime import datetime, timedelta, timezone
+          from pathlib import Path
+          p = Path('data/typhoon-dashboard.json')
+          tz_tpe = timezone(timedelta(hours=8))
+          tomorrow = (datetime.now(tz_tpe).date() + timedelta(days=1)).isoformat()
+          try:
+              d = json.loads(p.read_text(encoding='utf-8'))
+              if d.get('target_date') != tomorrow or not d.get('predictions'):
+                  print('yes')
+              elif (d.get('health') or {}).get('weather_error_count', 0) > 0:
+                  print('yes')
+              else:
+                  stamp = d.get('weather_updated_at')
+                  if not stamp:
+                      print('yes')
+                  else:
+                      dt = datetime.fromisoformat(stamp.replace('Z', '+00:00')).astimezone(timezone.utc)
+                      age = (datetime.now(timezone.utc) - dt).total_seconds() / 60
+                      print('yes' if age >= 25 else 'no')
+          except Exception:
+              print('yes')
+          PY
+          )
+          if [ "$due" = "yes" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             python tools/update_typhoon_data.py
           else
             echo "Keep cached county weather; live sources refresh every 5 minutes."
@@ -53,23 +77,32 @@ jobs:
         run: |
           due=$(python - <<'PY'
           import json
-          from datetime import datetime, timezone
+          from datetime import datetime, timedelta, timezone
           from pathlib import Path
-          p=Path('data/typhoon-dashboard.json')
+          p = Path('data/typhoon-dashboard.json')
+          tz_tpe = timezone(timedelta(hours=8))
+          tomorrow = (datetime.now(tz_tpe).date() + timedelta(days=1)).isoformat()
           try:
-              d=json.loads(p.read_text(encoding='utf-8'))
-              stamp=(d.get('holiday_outlook') or {}).get('updated_at')
-              if not stamp:
+              d = json.loads(p.read_text(encoding='utf-8'))
+              ho = d.get('holiday_outlook') or {}
+              days = ho.get('days') or []
+              if not days or days[0].get('date') != tomorrow:
+                  print('yes')
+              elif (d.get('health') or {}).get('holiday_weather_error_count', 0) > 0:
                   print('yes')
               else:
-                  dt=datetime.fromisoformat(stamp.replace('Z','+00:00')).astimezone(timezone.utc)
-                  age=(datetime.now(timezone.utc)-dt).total_seconds()/60
-                  print('yes' if age >= 25 else 'no')
+                  stamp = ho.get('updated_at')
+                  if not stamp:
+                      print('yes')
+                  else:
+                      dt = datetime.fromisoformat(stamp.replace('Z', '+00:00')).astimezone(timezone.utc)
+                      age = (datetime.now(timezone.utc) - dt).total_seconds() / 60
+                      print('yes' if age >= 25 else 'no')
           except Exception:
               print('yes')
           PY
           )
-          if [ "$due" = "yes" ]; then
+          if [ "$due" = "yes" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             python tools/update_holiday_outlook.py
           else
             echo "Two-day outlook weather is still fresh."
@@ -97,4 +130,9 @@ jobs:
             exit 0
           fi
           git commit -m "data: refresh typhoon dashboard"
-          git push
+          for attempt in 1 2 3; do
+            git pull --rebase -X theirs origin main
+            if git push origin main; then exit 0; fi
+            sleep 2
+          done
+          exit 1

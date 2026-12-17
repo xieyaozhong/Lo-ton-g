@@ -35,14 +35,14 @@ def full_county_closed(status: str) -> bool:
     s = re.sub(r"\s+", "", status or "")
     if not s:
         return False
-    if "未達停止上班" in s or "照常上班" in s:
+    if "部分地區" in s or "部分學校" in s or "照常上班" in s or "照常上課" in s:
         return False
-    if "部分地區" in s or "部分學校" in s:
-        return False
+    cleaned = re.sub(r"(?:尚)?未達停止上班(?:及上課|上課)?(?:標準)?", "", s)
     return (
-        "停止上班及上課" in s
-        or "停止上班、停止上課" in s
-        or ("停止上班" in s and "停止上課" in s)
+        "停止上班及上課" in cleaned
+        or "停止上班、停止上課" in cleaned
+        or "已達停止上班及上課" in cleaned
+        or ("停止上班" in cleaned and "停止上課" in cleaned)
     )
 
 

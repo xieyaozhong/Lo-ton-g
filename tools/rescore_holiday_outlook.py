@@ -8,6 +8,7 @@ import re
 from pathlib import Path
 from typing import Any
 
+import update_holiday_outlook as outlook_mod
 import update_typhoon_data as base
 
 OUT = Path("data/typhoon-dashboard.json")
@@ -46,6 +47,11 @@ def main() -> None:
         return
 
     typhoons = data.get("typhoons", [])
+    status_map = {
+        base.normalize_county(str(row.get("county") or "")): str(row.get("status") or "")
+        for row in (data.get("official_closures") or {}).get("rows", []) or []
+        if isinstance(row, dict) and row.get("county")
+    }
     for day in outlook.get("days", []):
         date_iso = str(day.get("date") or "")
         for item in day.get("counties", []):
@@ -55,9 +61,13 @@ def main() -> None:
             wx = item.get("weather") or {}
             distance = distance_for_date(county, typhoons, date_iso)
             score, reasons = base.risk_score(county, wx, distance)
+            status = status_map.get(county["name"], "")
+            is_official = base.official_is_closed(status) and outlook_mod.status_matches_date(status, date_iso)
             item["risk_score"] = score
             item["closest_track_km"] = round(distance, 1) if distance is not None else None
-            if item.get("official"):
+            item["official"] = is_official
+            item["official_status"] = status if is_official else ""
+            if is_official:
                 item["likelihood_pct"] = 100
                 item["reasons"] = ["官方已公告該日停班或停課"] + reasons[:3]
             else:
@@ -65,6 +75,7 @@ def main() -> None:
                 item["reasons"] = reasons[:4]
         day["counties"].sort(key=lambda x: (-int(bool(x.get("official"))), -int(x.get("likelihood_pct", 0)), x.get("county", "")))
 
+    outlook["non_typhoon"] = len(typhoons) == 0
     outlook["rescored_at"] = base.now_taipei().isoformat(timespec="seconds")
     data["schema"] = max(int(data.get("schema", 1)), 5)
     OUT.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

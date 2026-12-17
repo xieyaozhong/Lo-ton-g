@@ -1,81 +1,2236 @@
 <!doctype html>
 <html lang="zh-Hant">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#03111d">
-<meta name="description" content="風眼：颱風最新動向、動畫風圈、官方預測路徑、兩日停班停課模型估計與官方公告。">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="風眼">
-<link rel="manifest" href="./typhoon.webmanifest">
-<link rel="icon" href="./icons/typhoon-eye.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="./icons/typhoon-eye.svg">
-<link rel="preconnect" href="https://unpkg.com">
-<link rel="preconnect" href="https://basemaps.cartocdn.com">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
-<title>風眼｜颱風戰情室</title>
-<style>
-:root{color-scheme:dark;--bg:#03101a;--panel:rgba(7,25,39,.9);--line:rgba(129,211,244,.15);--text:#effbff;--muted:#86a6b6;--cyan:#73e7ff;--cyan2:#30bce7;--green:#72e0ad;--amber:#ffca70;--red:#ff647e;--shadow:0 26px 80px rgba(0,0,0,.31);--radius:23px}
-*{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--bg)}body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",system-ui,sans-serif;color:var(--text);background:radial-gradient(circle at 75% -10%,rgba(34,193,235,.18),transparent 34%),radial-gradient(circle at -8% 18%,rgba(55,96,190,.18),transparent 30%),linear-gradient(180deg,#061522,#03101a 48%,#020a11)}body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.25;background-image:linear-gradient(rgba(255,255,255,.017) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.017) 1px,transparent 1px);background-size:38px 38px;mask-image:linear-gradient(to bottom,black,transparent 80%)}
-a{color:inherit}.shell{width:min(1400px,calc(100% - 28px));margin:auto;padding:26px 0 56px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}.brand{display:flex;gap:13px;align-items:center;text-decoration:none}.brand img{width:50px;height:50px;border-radius:16px;box-shadow:0 0 38px rgba(48,188,231,.16)}.eyebrow{margin:0;color:var(--cyan);font-size:11px;letter-spacing:.21em;font-weight:800}.brand h1{font-size:22px;margin:3px 0 0}.actions{display:flex;gap:9px;flex-wrap:wrap}
-button,.linkbtn{appearance:none;border:1px solid var(--line);background:rgba(255,255,255,.045);color:var(--text);font:inherit;font-size:13px;font-weight:750;border-radius:13px;padding:10px 13px;cursor:pointer;text-decoration:none;transition:.18s}button:hover,.linkbtn:hover{transform:translateY(-1px);border-color:rgba(114,231,255,.4);background:rgba(114,231,255,.08)}button:disabled{opacity:.55;cursor:default;transform:none}
-.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:16px}.panel{position:relative;overflow:hidden;background:linear-gradient(150deg,rgba(10,34,50,.92),rgba(5,20,32,.82));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(18px)}.hero-main{min-height:255px;padding:30px}.statusline{display:flex;align-items:center;gap:9px;color:var(--muted);font-size:13px}.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 14px var(--green);animation:livePulse 2s ease-in-out infinite}.hero-title{font-size:clamp(34px,5vw,62px);line-height:1.02;letter-spacing:-.035em;margin:18px 0 12px;max-width:880px}.hero-title span{color:var(--cyan)}.hero-copy{max-width:790px;color:#a8c4d1;line-height:1.75;margin:0;font-size:15px}.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}.chip{padding:7px 10px;border-radius:999px;background:rgba(114,231,255,.065);border:1px solid rgba(114,231,255,.13);font-size:12px;color:#c1f1fb}.chip.pwa{color:#bfffdc;border-color:rgba(114,224,173,.2);background:rgba(114,224,173,.06)}
-.summary{padding:21px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat,.mini{padding:15px;border-radius:17px;background:rgba(255,255,255,.034);border:1px solid rgba(255,255,255,.06)}.stat{min-height:93px}.stat span,.mini span{display:block;color:var(--muted);font-size:11px;margin-bottom:7px}.stat strong{font-size:25px}.stat small{display:block;color:#7897a6;margin-top:7px;font-size:11px}
-.section{margin-top:16px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:15px;margin:0 2px 10px}.section-head h2{font-size:20px;margin:0}.section-head p{margin:4px 0 0;color:var(--muted);font-size:12px}.tag{font-size:11px;color:var(--cyan);letter-spacing:.09em;text-transform:uppercase}
-.map-panel{padding:10px}.map-wrap{height:min(69vh,700px);min-height:500px;border-radius:19px;overflow:hidden;border:1px solid rgba(255,255,255,.06);position:relative}#map{width:100%;height:100%;background:#06141f}.map-overlay{position:absolute;z-index:550;left:14px;top:14px;max-width:min(390px,calc(100% - 28px));background:rgba(3,16,27,.9);border:1px solid rgba(114,231,255,.17);border-radius:16px;padding:12px 14px;backdrop-filter:blur(16px);pointer-events:none}.map-overlay strong{display:block;font-size:14px}.map-overlay span{display:block;color:#94afbd;font-size:11px;margin-top:4px}.map-controls{position:absolute;z-index:560;right:14px;top:14px;display:flex;gap:6px}.map-toggle{padding:7px 9px;font-size:10px;background:rgba(3,16,27,.86)}.map-toggle.active{background:rgba(49,188,231,.16);border-color:rgba(114,231,255,.36)}.leaflet-popup-content-wrapper,.leaflet-popup-tip{background:#092131;color:#eafaff}.popup-sub{font-size:11px;color:#92afbd;margin-top:5px}.typhoon-icon-wrap,.forecast-label,.current-label{background:transparent!important;border:0!important}.typhoon-eye{width:38px;height:38px;background:url("./icons/typhoon-eye.svg") center/contain no-repeat;filter:drop-shadow(0 0 10px rgba(114,231,255,.65));animation:stormFloat 2.4s ease-in-out infinite}.forecast-badge,.current-badge{display:inline-flex;padding:4px 8px;border-radius:999px;background:rgba(5,23,34,.94);font-size:9px;font-weight:850;white-space:nowrap}.forecast-badge{border:1px solid rgba(255,202,112,.55);color:#ffe0a8}.current-badge{border:1px solid rgba(114,231,255,.55);color:#d9fbff}.path-forecast{animation:dashFlow 2s linear infinite;filter:drop-shadow(0 0 4px rgba(255,202,112,.32))}.path-actual{filter:drop-shadow(0 0 4px rgba(48,188,231,.28))}.wind-ring-7{animation:ringBreath 3.4s ease-in-out infinite}.wind-ring-10{animation:ringBreathStrong 2.7s ease-in-out infinite}.forecast-radius{animation:forecastBreath 4.2s ease-in-out infinite}
-.two-col{display:grid;grid-template-columns:1.08fr .92fr;gap:16px}.card{padding:20px}.storm-list{display:grid;gap:11px}.storm-card{padding:17px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.065)}.storm-top{display:flex;justify-content:space-between;gap:12px}.storm-name{font-size:20px;font-weight:850}.storm-name small{display:block;color:var(--muted);font-size:11px;margin-top:4px}.storm-class{color:var(--cyan);font-size:12px;font-weight:800;border:1px solid rgba(114,231,255,.17);border-radius:999px;padding:6px 9px}.storm-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.mini{padding:10px;border-radius:13px}.mini strong{font-size:14px}.radius-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:11px}.radius-pill{font-size:10px;padding:6px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.08);color:#9eb9c5}.radius-pill.r7{color:#bdf4ff}.radius-pill.r10{color:#ffc1cd}
-.notice{padding:14px 16px;border-radius:15px;background:rgba(114,224,173,.055);border:1px solid rgba(114,224,173,.13);font-size:12px;color:#bce8cf;line-height:1.65}.notice.warn{background:rgba(255,202,112,.055);border-color:rgba(255,202,112,.16);color:#f6dbac}.notice.bad{background:rgba(255,100,126,.06);border-color:rgba(255,100,126,.17);color:#ffc0cb}.county-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}.county{min-height:95px;padding:13px;border-radius:15px;background:rgba(255,255,255,.032);border:1px solid rgba(255,255,255,.055)}.county .name{font-weight:800;font-size:13px}.county .state{font-size:11px;color:var(--muted);line-height:1.45;margin-top:8px}.county.closed{border-color:rgba(255,100,126,.26);background:rgba(255,100,126,.07)}
-.empty{padding:26px;border:1px dashed rgba(140,169,184,.23);border-radius:16px;color:var(--muted);text-align:center}.outlook-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}.outlook-tab{min-width:120px;text-align:left}.outlook-tab.active{background:rgba(114,231,255,.13);border-color:rgba(114,231,255,.38)}.outlook-tab small{display:block;color:var(--muted);font-size:9px;margin-top:3px}.outlook-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}.outlook-summary .mini strong{font-size:20px}.likelihood-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.likelihood{position:relative;padding:16px;border-radius:17px;background:rgba(255,255,255,.032);border:1px solid rgba(255,255,255,.06);overflow:hidden}.likelihood:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--p);background:linear-gradient(90deg,var(--green),var(--amber),var(--red))}.likelihood.official{border-color:rgba(255,100,126,.35);background:rgba(255,100,126,.07)}.likelihood-top{display:flex;justify-content:space-between;gap:10px}.likelihood-name{font-weight:850}.likelihood-pct{font-size:23px;font-weight:900}.likelihood-pct.high{color:var(--red)}.likelihood-pct.mid{color:var(--amber)}.likelihood-pct.low{color:var(--green)}.confidence{font-size:9px;color:var(--muted);margin-top:3px}.weather{display:flex;gap:10px;flex-wrap:wrap;color:#9db6c3;font-size:10px;margin-top:10px}.reason{color:#7f9aa8;font-size:10px;line-height:1.55;margin-top:8px}.official-chip{font-size:10px;color:#ffd1d9;border:1px solid rgba(255,100,126,.28);padding:4px 7px;border-radius:999px}
-.predict-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.predict{padding:15px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.055)}.predict-top{display:flex;justify-content:space-between}.footer{margin-top:18px;padding:16px 2px;color:#6f8a98;font-size:11px;line-height:1.75}.source-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}.source-links a{padding:6px 9px;border-radius:10px;border:1px solid rgba(255,255,255,.065);text-decoration:none;background:rgba(255,255,255,.025)}
-.update-toast{position:fixed;z-index:2000;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);opacity:0;pointer-events:none;padding:11px 15px;border-radius:999px;background:rgba(5,25,37,.95);border:1px solid rgba(114,231,255,.3);box-shadow:0 15px 50px rgba(0,0,0,.45);font-size:12px;transition:.25s}.update-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-@keyframes livePulse{50%{opacity:.45;box-shadow:0 0 25px var(--green)}}@keyframes stormFloat{50%{transform:scale(1.08) rotate(2deg)}}@keyframes dashFlow{to{stroke-dashoffset:-38}}@keyframes ringBreath{50%{stroke-opacity:.42;fill-opacity:.105}}@keyframes ringBreathStrong{50%{stroke-opacity:.5;fill-opacity:.13}}@keyframes forecastBreath{50%{stroke-opacity:.5;fill-opacity:.045}}
-@media(max-width:980px){.hero,.two-col{grid-template-columns:1fr}.summary{grid-template-columns:repeat(4,1fr)}.county-grid{grid-template-columns:repeat(3,1fr)}.likelihood-grid,.predict-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:680px){.shell{width:calc(100% - 18px);padding-top:13px}.brand h1{font-size:18px}.brand img{width:42px;height:42px}.hero-main{padding:22px}.summary{grid-template-columns:1fr 1fr}.map-wrap{height:68vh;min-height:500px}.map-controls{top:auto;bottom:12px;left:12px;right:12px;justify-content:flex-start}.storm-metrics{grid-template-columns:1fr 1fr}.county-grid,.likelihood-grid,.predict-grid{grid-template-columns:1fr}.outlook-summary{grid-template-columns:1fr 1fr}.actions .hide-mobile{display:none}}@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#03111d">
+  <meta name="description" content="風眼：中央氣象署颱風最新動向、動畫風圈、官方預測路徑、兩日停班停課模型估計與 DGPA／NCDR 官方公告。">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="風眼">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="風眼｜颱風戰情室">
+  <meta property="og:description" content="中央氣象署颱風路徑、風圈、停班停課官方公告與兩日風雨模型估計。">
+  <meta property="og:url" content="https://xieyaozhong.github.io/Lo-ton-g/typhoon.html">
+  <link rel="canonical" href="https://xieyaozhong.github.io/Lo-ton-g/typhoon.html">
+  <link rel="manifest" href="./typhoon.webmanifest">
+  <link rel="icon" href="./icons/typhoon-eye.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/typhoon-eye.svg">
+  <link rel="preconnect" href="https://unpkg.com" crossorigin>
+  <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin>
+  <title>風眼｜颱風戰情室</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #03101a;
+      --panel: rgba(7, 25, 39, 0.9);
+      --surface: rgba(255, 255, 255, 0.035);
+      --line: rgba(129, 211, 244, 0.16);
+      --line-soft: rgba(255, 255, 255, 0.065);
+      --text: #effbff;
+      --muted: #8aaac0;
+      --cyan: #73e7ff;
+      --cyan2: #30bce7;
+      --green: #72e0ad;
+      --amber: #ffca70;
+      --red: #ff647e;
+      --shadow: 0 26px 80px rgba(0, 0, 0, 0.34);
+      --radius: 23px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", system-ui, sans-serif;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      background:
+        radial-gradient(circle at 75% -10%, rgba(34, 193, 235, 0.19), transparent 34%),
+        radial-gradient(circle at -8% 18%, rgba(55, 96, 190, 0.19), transparent 30%),
+        linear-gradient(180deg, #061522, #03101a 48%, #020a11);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.24;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.018) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.018) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: linear-gradient(to bottom, #000, transparent 80%);
+    }
+
+    a {
+      color: inherit;
+    }
+
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .shell {
+      position: relative;
+      width: min(1400px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: max(22px, env(safe-area-inset-top)) 0 max(56px, env(safe-area-inset-bottom));
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      display: flex;
+      gap: 13px;
+      align-items: center;
+      text-decoration: none;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(114, 231, 255, 0.18), rgba(28, 77, 106, 0.13));
+      border: 1px solid rgba(114, 231, 255, 0.28);
+      box-shadow: 0 0 38px rgba(48, 188, 231, 0.16);
+    }
+
+    .brand-mark::before {
+      content: "";
+      width: 29px;
+      height: 29px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 10deg,
+        transparent 0 9%,
+        rgba(117, 235, 255, 0.98) 15% 27%,
+        transparent 34% 49%,
+        rgba(117, 235, 255, 0.76) 57% 70%,
+        transparent 77% 89%,
+        rgba(117, 235, 255, 0.54) 94%
+      );
+      animation: spin 4.2s linear infinite;
+    }
+
+    .brand-mark::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f4fdff;
+      border: 2px solid #0c617d;
+      box-shadow: 0 0 0 5px rgba(115, 231, 255, 0.13), 0 0 18px rgba(115, 231, 255, 0.75);
+    }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--cyan);
+      font-size: 10.5px;
+      letter-spacing: 0.21em;
+      font-weight: 800;
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      margin: 3px 0 0;
+      letter-spacing: -0.02em;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button,
+    .linkbtn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.048);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 13px;
+      padding: 9px 13px;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
+    }
+
+    button:hover,
+    .linkbtn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(114, 231, 255, 0.42);
+      background: rgba(114, 231, 255, 0.1);
+    }
+
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+      transform: none;
+    }
+
+    .linkbtn.rain-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(115, 231, 255, 0.07);
+    }
+
+    .health-banner {
+      margin-bottom: 14px;
+      padding: 12px 16px;
+      border-radius: 15px;
+      background: rgba(255, 100, 126, 0.09);
+      border: 1px solid rgba(255, 100, 126, 0.28);
+      color: #ffd0d8;
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(310px, 0.65fr);
+      gap: 16px;
+    }
+
+    .panel {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(150deg, rgba(10, 34, 50, 0.92), rgba(5, 20, 32, 0.84));
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(18px);
+    }
+
+    .hero-main {
+      min-height: 248px;
+      padding: 28px 30px;
+    }
+
+    .statusline {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex: none;
+      color: var(--green);
+      background: var(--green);
+      box-shadow: 0 0 14px var(--green);
+      animation: livePulse 2s ease-in-out infinite;
+    }
+
+    .live-dot.warn {
+      color: var(--amber);
+      background: var(--amber);
+      box-shadow: 0 0 14px var(--amber);
+    }
+
+    .hero-title {
+      font-size: clamp(28px, 3.85vw, 48px);
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      margin: 16px 0 12px;
+      max-width: 820px;
+    }
+
+    .hero-title span {
+      color: var(--cyan);
+    }
+
+    .hero-copy {
+      max-width: 780px;
+      color: #a8c4d1;
+      line-height: 1.72;
+      margin: 0;
+      font-size: 14.5px;
+    }
+
+    .chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(114, 231, 255, 0.068);
+      border: 1px solid rgba(114, 231, 255, 0.15);
+      font-size: 12px;
+      color: #c1f1fb;
+    }
+
+    .chip.pwa {
+      color: #bfffdc;
+      border-color: rgba(114, 224, 173, 0.22);
+      background: rgba(114, 224, 173, 0.07);
+    }
+
+    .chip.monsoon {
+      color: #ffe3a8;
+      border-color: rgba(255, 202, 112, 0.34);
+      background: rgba(255, 202, 112, 0.11);
+      font-weight: 700;
+    }
+
+    .summary {
+      padding: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat,
+    .mini {
+      padding: 15px;
+      border-radius: 17px;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+    }
+
+    .stat {
+      min-height: 94px;
+    }
+
+    .stat span,
+    .mini span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-bottom: 7px;
+    }
+
+    .stat strong {
+      font-size: 25px;
+      letter-spacing: -0.02em;
+    }
+
+    .stat small {
+      display: block;
+      color: #82a2b2;
+      margin-top: 6px;
+      font-size: 11px;
+      line-height: 1.4;
+    }
+
+    .section {
+      margin-top: 18px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 0 2px 10px;
+    }
+
+    .section-head h2 {
+      font-size: 20px;
+      margin: 0;
+    }
+
+    .section-head p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .tag {
+      font-size: 11px;
+      color: var(--cyan);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .map-panel {
+      padding: 10px;
+    }
+
+    .map-wrap {
+      height: min(64vh, 660px);
+      min-height: 440px;
+      border-radius: 19px;
+      overflow: hidden;
+      border: 1px solid var(--line-soft);
+      position: relative;
+    }
+
+    #map {
+      width: 100%;
+      height: 100%;
+      background: #06141f;
+    }
+
+    .map-fallback {
+      height: 100%;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      padding: 24px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .map-overlay {
+      position: absolute;
+      z-index: 550;
+      left: 52px;
+      top: 12px;
+      max-width: min(380px, calc(100% - 64px));
+      background: rgba(3, 16, 27, 0.9);
+      border: 1px solid rgba(114, 231, 255, 0.18);
+      border-radius: 15px;
+      padding: 10px 14px;
+      backdrop-filter: blur(14px);
+      pointer-events: none;
+    }
+
+    .map-overlay strong {
+      display: block;
+      font-size: 13.5px;
+    }
+
+    .map-overlay span {
+      display: block;
+      color: #97b4c2;
+      font-size: 11px;
+      margin-top: 3px;
+    }
+
+    .map-controls {
+      position: absolute;
+      z-index: 560;
+      right: 12px;
+      top: 12px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .map-toggle {
+      padding: 7px 10px;
+      font-size: 11px;
+      border-radius: 10px;
+      background: rgba(3, 16, 27, 0.88);
+    }
+
+    .map-toggle.active {
+      background: rgba(49, 188, 231, 0.18);
+      border-color: rgba(114, 231, 255, 0.42);
+      color: #dcf9ff;
+    }
+
+    .map-legend {
+      position: absolute;
+      z-index: 550;
+      left: 12px;
+      bottom: 24px;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 7px 11px;
+      border-radius: 12px;
+      background: rgba(3, 16, 27, 0.86);
+      border: 1px solid rgba(114, 231, 255, 0.14);
+      font-size: 10.5px;
+      color: #a8c4d2;
+      pointer-events: none;
+    }
+
+    .map-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .lg-line,
+    .lg-dot {
+      display: inline-block;
+    }
+
+    .lg-line {
+      width: 14px;
+      height: 2px;
+      border-radius: 2px;
+    }
+
+    .lg-line.actual { background: var(--cyan); }
+    .lg-line.forecast { border-top: 2px dashed var(--amber); background: transparent; }
+    .lg-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .lg-dot.r7 { border: 1.5px solid var(--cyan2); background: rgba(48, 188, 231, 0.2); }
+    .lg-dot.r10 { border: 1.5px solid var(--red); background: rgba(255, 100, 126, 0.25); }
+    .lg-dot.risk { background: var(--green); }
+
+    .esri-dark-tiles {
+      filter: sepia(26%) hue-rotate(164deg) saturate(145%) brightness(88%) contrast(108%);
+    }
+
+    .osm-dark-tiles {
+      filter: invert(100%) hue-rotate(192deg) brightness(86%) contrast(94%) saturate(58%);
+    }
+
+    .leaflet-control-zoom {
+      border: 1px solid rgba(114, 231, 255, 0.2) !important;
+      border-radius: 12px !important;
+      overflow: hidden;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    .leaflet-control-zoom a {
+      background: rgba(3, 16, 27, 0.9) !important;
+      color: var(--text) !important;
+      border-bottom: 1px solid rgba(114, 231, 255, 0.14) !important;
+      width: 30px !important;
+      height: 30px !important;
+      line-height: 29px !important;
+    }
+
+    .leaflet-control-zoom a:last-child {
+      border-bottom: 0 !important;
+    }
+
+    .leaflet-control-zoom a:hover {
+      background: rgba(48, 188, 231, 0.2) !important;
+      color: #e4fbff !important;
+    }
+
+    .leaflet-control-attribution {
+      background: rgba(3, 16, 27, 0.72) !important;
+      color: #7d9aa8 !important;
+      font-size: 9.5px !important;
+      border-top-left-radius: 8px;
+    }
+
+    .leaflet-control-attribution a {
+      color: #9ec8dc !important;
+    }
+
+    .leaflet-popup-content-wrapper,
+    .leaflet-popup-tip {
+      background: #092131;
+      color: #eafaff;
+    }
+
+    .popup-sub {
+      font-size: 11px;
+      color: #92afbd;
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .typhoon-icon-wrap,
+    .forecast-label,
+    .current-label {
+      background: transparent !important;
+      border: 0 !important;
+    }
+
+    .typhoon-eye {
+      position: relative;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(244, 253, 255, 0.12) 0 13%, rgba(15, 102, 132, 0.16) 14% 23%, transparent 24%),
+        radial-gradient(circle, rgba(48, 188, 231, 0.11), transparent 66%);
+      filter: drop-shadow(0 0 11px rgba(114, 231, 255, 0.68));
+      animation: stormFloat 2.35s ease-in-out infinite;
+    }
+
+    .typhoon-eye::before {
+      content: "";
+      position: absolute;
+      inset: 1px;
+      border-radius: 50%;
+      background: conic-gradient(
+        from 6deg,
+        transparent 0 9%,
+        rgba(134, 240, 255, 0.98) 14% 26%,
+        transparent 33% 49%,
+        rgba(89, 218, 247, 0.82) 56% 69%,
+        transparent 76% 88%,
+        rgba(151, 245, 255, 0.62) 93%
+      );
+      mask: radial-gradient(circle, transparent 0 18%, #000 20% 100%);
+      animation: spin 3.35s linear infinite;
+    }
+
+    .typhoon-eye::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: #f7feff;
+      border: 2px solid #0b6682;
+      box-shadow: 0 0 0 5px rgba(115, 231, 255, 0.16), 0 0 21px rgba(115, 231, 255, 0.94), 0 0 36px rgba(48, 188, 231, 0.38);
+    }
+
+    .forecast-badge,
+    .current-badge {
+      display: inline-flex;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: rgba(5, 23, 34, 0.94);
+      font-size: 9.5px;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .forecast-badge {
+      border: 1px solid rgba(255, 202, 112, 0.55);
+      color: #ffe0a8;
+    }
+
+    .current-badge {
+      border: 1px solid rgba(114, 231, 255, 0.55);
+      color: #d9fbff;
+    }
+
+    .path-forecast {
+      animation: dashFlow 2s linear infinite;
+      filter: drop-shadow(0 0 4px rgba(255, 202, 112, 0.35));
+    }
+
+    .path-actual {
+      filter: drop-shadow(0 0 4px rgba(48, 188, 231, 0.3));
+    }
+
+    .wind-ring-7 {
+      animation: ringBreath 3.4s ease-in-out infinite;
+    }
+
+    .wind-ring-10 {
+      animation: ringBreathStrong 2.7s ease-in-out infinite;
+    }
+
+    .forecast-radius {
+      animation: forecastBreath 4.2s ease-in-out infinite;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 16px;
+    }
+
+    .card {
+      padding: 20px;
+    }
+
+    .storm-list {
+      display: grid;
+      gap: 11px;
+    }
+
+    .storm-card {
+      padding: 17px;
+      border-radius: 18px;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+    }
+
+    .storm-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .storm-name {
+      font-size: 20px;
+      font-weight: 850;
+    }
+
+    .storm-name small {
+      display: block;
+      color: var(--muted);
+      font-size: 11.5px;
+      margin-top: 4px;
+    }
+
+    .storm-class {
+      color: var(--cyan);
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid rgba(114, 231, 255, 0.2);
+      border-radius: 999px;
+      padding: 6px 10px;
+      white-space: nowrap;
+    }
+
+    .storm-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .mini {
+      padding: 11px 12px;
+      border-radius: 13px;
+    }
+
+    .mini strong {
+      font-size: 14.5px;
+    }
+
+    .radius-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 11px;
+    }
+
+    .radius-pill {
+      font-size: 10.5px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #9eb9c5;
+    }
+
+    .radius-pill.r7 { color: #bdf4ff; }
+    .radius-pill.r10 { color: #ffc1cd; }
+
+    .notice {
+      padding: 13px 16px;
+      border-radius: 15px;
+      background: rgba(114, 224, 173, 0.06);
+      border: 1px solid rgba(114, 224, 173, 0.16);
+      font-size: 12.5px;
+      color: #bce8cf;
+      line-height: 1.65;
+    }
+
+    .notice.warn {
+      background: rgba(255, 202, 112, 0.075);
+      border-color: rgba(255, 202, 112, 0.24);
+      color: #f8dfa9;
+    }
+
+    .notice.monsoon-alert {
+      background: linear-gradient(135deg, rgba(255, 202, 112, 0.14), rgba(255, 138, 92, 0.09));
+      border: 1px solid rgba(255, 202, 112, 0.42);
+      color: #ffe9b8;
+      margin-bottom: 12px;
+    }
+
+    .notice.monsoon-alert strong {
+      color: #fff3d6;
+    }
+
+    .notice.bad {
+      background: rgba(255, 100, 126, 0.075);
+      border-color: rgba(255, 100, 126, 0.22);
+      color: #ffc5cf;
+    }
+
+    .pinned-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .pinned-pill {
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(115, 231, 255, 0.08);
+      border: 1px solid rgba(115, 231, 255, 0.22);
+      font-size: 11.5px;
+      color: #d6f7ff;
+    }
+
+    .outlook-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 13px;
+    }
+
+    .outlook-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .outlook-tab {
+      min-width: 146px;
+      text-align: left;
+    }
+
+    .outlook-tab.active {
+      background: rgba(114, 231, 255, 0.14);
+      border-color: rgba(114, 231, 255, 0.42);
+    }
+
+    .outlook-tab small {
+      display: block;
+      color: var(--muted);
+      font-size: 10px;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: rgba(2, 13, 22, 0.72);
+      color: var(--text);
+      font: inherit;
+      font-size: 12.5px;
+      width: 190px;
+    }
+
+    .search-input::placeholder {
+      color: #6e8d9e;
+    }
+
+    .filter-btn {
+      padding: 7px 10px;
+      font-size: 11.5px;
+      border-radius: 10px;
+    }
+
+    .filter-btn.active {
+      background: rgba(114, 231, 255, 0.16);
+      border-color: rgba(114, 231, 255, 0.44);
+      color: #e4fbff;
+    }
+
+    .outlook-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 12px;
+    }
+
+    .outlook-summary .mini strong {
+      font-size: 21px;
+    }
+
+    .likelihood-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .likelihood {
+      position: relative;
+      padding: 15px 16px;
+      border-radius: 17px;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+      overflow: hidden;
+      transition: border-color 0.16s ease;
+    }
+
+    .likelihood::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 3px;
+      width: var(--p);
+      background: linear-gradient(90deg, var(--green), var(--amber), var(--red));
+    }
+
+    .likelihood.pinned {
+      border-color: rgba(115, 231, 255, 0.34);
+      background: rgba(115, 231, 255, 0.055);
+    }
+
+    .likelihood.official {
+      border-color: rgba(255, 100, 126, 0.38);
+      background: rgba(255, 100, 126, 0.08);
+    }
+
+    .likelihood-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .county-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .likelihood-name {
+      font-weight: 850;
+      font-size: 15px;
+    }
+
+    .pin-btn {
+      padding: 2px 6px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #6d8c9d;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .pin-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--line);
+      color: var(--amber);
+      transform: none;
+    }
+
+    .pin-btn.active {
+      color: var(--amber);
+    }
+
+    .non-typhoon-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #ffe2a4;
+      background: rgba(255, 202, 112, 0.12);
+      border: 1px solid rgba(255, 202, 112, 0.28);
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .likelihood-pct {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .likelihood-pct.high { color: var(--red); }
+    .likelihood-pct.mid { color: var(--amber); }
+    .likelihood-pct.low { color: var(--green); }
+
+    .confidence {
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .weather {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      color: #9db6c3;
+      font-size: 11px;
+      margin-top: 10px;
+    }
+
+    .reason {
+      color: #829eab;
+      font-size: 11px;
+      line-height: 1.55;
+      margin-top: 8px;
+    }
+
+    .official-chip {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #ffd1d9;
+      border: 1px solid rgba(255, 100, 126, 0.34);
+      background: rgba(255, 100, 126, 0.12);
+      padding: 4px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .county-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    .county {
+      min-height: 88px;
+      padding: 13px;
+      border-radius: 15px;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+    }
+
+    .county.pinned {
+      border-color: rgba(115, 231, 255, 0.28);
+    }
+
+    .county .name {
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .county .state {
+      font-size: 11.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-top: 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .county.closed {
+      border-color: rgba(255, 100, 126, 0.32);
+      background: rgba(255, 100, 126, 0.08);
+    }
+
+    .county.closed .state {
+      color: #ffd0d8;
+    }
+
+    .predict-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .predict {
+      padding: 14px 15px;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line-soft);
+    }
+
+    .predict.pinned {
+      border-color: rgba(115, 231, 255, 0.28);
+    }
+
+    .predict-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .predict-score {
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .predict-score.high { color: var(--red); }
+    .predict-score.mid { color: var(--amber); }
+    .predict-score.low { color: var(--green); }
+
+    .expand-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: 14px;
+    }
+
+    .empty {
+      padding: 26px;
+      border: 1px dashed rgba(140, 169, 184, 0.25);
+      border-radius: 16px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .footer {
+      margin-top: 20px;
+      padding: 16px 2px;
+      color: #74909e;
+      font-size: 11.5px;
+      line-height: 1.75;
+    }
+
+    .source-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .source-links a {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--line-soft);
+      text-decoration: none;
+      background: rgba(255, 255, 255, 0.025);
+      transition: border-color 0.15s ease;
+    }
+
+    .source-links a:hover {
+      border-color: rgba(115, 231, 255, 0.35);
+    }
+
+    .update-toast {
+      position: fixed;
+      z-index: 2000;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(30px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 11px 16px;
+      border-radius: 999px;
+      background: rgba(5, 25, 37, 0.96);
+      border: 1px solid rgba(114, 231, 255, 0.34);
+      box-shadow: 0 15px 50px rgba(0, 0, 0, 0.48);
+      font-size: 12.5px;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .update-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes livePulse {
+      50% { opacity: 0.45; box-shadow: 0 0 25px currentColor; }
+    }
+
+    @keyframes stormFloat {
+      50% { transform: scale(1.08) rotate(2deg); }
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -38; }
+    }
+
+    @keyframes ringBreath {
+      50% { stroke-opacity: 0.42; fill-opacity: 0.11; }
+    }
+
+    @keyframes ringBreathStrong {
+      50% { stroke-opacity: 0.52; fill-opacity: 0.14; }
+    }
+
+    @keyframes forecastBreath {
+      50% { stroke-opacity: 0.5; fill-opacity: 0.05; }
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+
+      .summary {
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .county-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .likelihood-grid,
+      .predict-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .shell {
+        width: calc(100% - 18px);
+        padding-top: max(13px, env(safe-area-inset-top));
+      }
+
+      .brand h1 {
+        font-size: 18px;
+      }
+
+      .brand-mark {
+        width: 42px;
+        height: 42px;
+      }
+
+      .linkbtn,
+      .actions button {
+        padding: 8px 10px;
+        font-size: 12px;
+      }
+
+      .hero-main {
+        padding: 20px;
+        min-height: auto;
+      }
+
+      .summary {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .map-wrap {
+        height: 62vh;
+        min-height: 400px;
+      }
+
+      .map-overlay {
+        left: 50px;
+        max-width: calc(100% - 62px);
+      }
+
+      .map-controls {
+        top: auto;
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        justify-content: flex-start;
+      }
+
+      .map-legend {
+        bottom: 54px;
+        left: 10px;
+        right: 10px;
+        gap: 8px;
+        font-size: 10px;
+      }
+
+      .storm-metrics {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .county-grid,
+      .likelihood-grid,
+      .predict-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .outlook-summary {
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      .outlook-summary .mini {
+        padding: 10px;
+      }
+
+      .outlook-summary .mini strong {
+        font-size: 17px;
+      }
+
+      .search-input {
+        width: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        animation: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
 </head>
 <body>
-<main class="shell">
-<header class="topbar"><a class="brand" href="./typhoon.html"><img src="./icons/typhoon-eye.svg" alt=""><div><p class="eyebrow">EYE OF STORM</p><h1>風眼｜颱風戰情室</h1></div></a><div class="actions"><a class="linkbtn hide-mobile" href="./index.html">← 雨境</a><button id="refreshBtn">↻ 重新整理</button></div></header>
-<section class="hero"><article class="panel hero-main"><div class="statusline"><i class="live-dot"></i><span id="liveStatus">正在取得最新資料…</span></div><h2 class="hero-title">看懂颱風下一步，<span>連明後兩天放假可能性</span>一起算。</h2><p class="hero-copy">颱風中心與路徑採中央氣象署官方資料；停班停課採 DGPA／NCDR 官方公告。模型估計與政府決策分開呈現。</p><div class="chips"><span class="chip">CWA 官方路徑</span><span class="chip">7／10 級風圈</span><span class="chip">明日＋後日模型</span><span class="chip pwa" id="pwaChip">PWA 自動更新啟用中</span></div></article><aside class="panel summary"><div class="stat"><span>活動系統</span><strong id="stormCount">—</strong><small id="stormSummary">讀取中</small></div><div class="stat"><span>官方停班停課</span><strong id="closureCount">—</strong><small id="closureSummary">讀取中</small></div><div class="stat"><span>兩日最高可能性</span><strong id="maxLikelihood">—</strong><small id="maxLikelihoodCounty">讀取中</small></div><div class="stat"><span>資料更新</span><strong id="updatedAgo">—</strong><small id="updatedAt">讀取中</small></div></aside></section>
-<section class="section"><div class="section-head"><div><span class="tag">Live track</span><h2>颱風最新動向與預測路線</h2><p>青色為實況、橘色為官方預測；風圈與預測半徑可獨立切換。</p></div><span id="mapDataTime" class="tag"></span></div><article class="panel map-panel"><div class="map-wrap"><div class="map-overlay"><strong id="mapHeadline">等待資料</strong><span id="mapSub">正在建立颱風戰情圖。</span></div><div class="map-controls"><button class="map-toggle active" data-layer="wind">7/10級風圈</button><button class="map-toggle active" data-layer="radius">預測半徑</button><button class="map-toggle active" data-layer="risk">縣市風險</button></div><div id="map"></div></div></article></section>
-<section class="section two-col"><article class="panel card"><div class="section-head"><div><span class="tag">Storm detail</span><h2>活動颱風</h2><p>中心位置、氣壓、移動方向、風速與風圈。</p></div></div><div id="stormList" class="storm-list"><div class="empty">讀取中…</div></div></article><article class="panel card"><div class="section-head"><div><span class="tag">Official</span><h2>官方停班停課</h2><p>DGPA／NCDR 官方公告優先於模型。</p></div></div><div id="officialNotice" class="notice">正在核對官方公告…</div><div id="officialUpdate" style="margin-top:10px;color:var(--muted);font-size:11px"></div></article></section>
-<section class="section"><div class="section-head"><div><span class="tag">Two-day outlook</span><h2>明天＋後天｜放假模型估計可能性</h2><p>每天獨立依風、雨、官方颱風預測中心距離重新計算；後天預報不確定性較高。</p></div><span id="outlookUpdated" class="tag"></span></div><article class="panel card"><div class="notice warn" style="margin-bottom:12px">百分比是模型估計，不是歷史樣本校準後的統計機率。若政府已公告，卡片直接顯示「官方公告」。</div><div id="outlookTabs" class="outlook-tabs"></div><div id="outlookSummary" class="outlook-summary"></div><div id="likelihoodGrid" class="likelihood-grid"><div class="empty" style="grid-column:1/-1">正在建立兩日模型…</div></div></article></section>
-<section class="section"><div class="section-head"><div><span class="tag">22 cities & counties</span><h2>各縣市官方放假訊息</h2><p>官方公告與模型結果分開，避免把預測誤認成政府決定。</p></div></div><article class="panel card"><div id="countyGrid" class="county-grid"><div class="empty" style="grid-column:1/-1">讀取中…</div></div></article></section>
-<section class="section"><div class="section-head"><div><span class="tag">Tomorrow risk</span><h2>明日風雨風險指數</h2><p>保留原本風險指數，方便和兩日模型估計互相比對。</p></div></div><article class="panel card"><div id="predictGrid" class="predict-grid"></div></article></section>
-<footer class="footer"><div id="disclaimer"></div><div class="source-links" id="sourceLinks"></div></footer>
-</main>
-<div class="update-toast" id="updateToast">發現新版，正在更新…</div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script>
-const DATA_URL='./data/typhoon-dashboard.json',COLORS={low:'#72e0ad',mid:'#ffca70',high:'#ff647e',actual:'#73e7ff',forecast:'#ffca70',ring7:'#30bce7',ring10:'#ff647e'};
-const cityOrder=['基隆市','臺北市','新北市','桃園市','新竹市','新竹縣','苗栗縣','臺中市','彰化縣','南投縣','雲林縣','嘉義市','嘉義縣','臺南市','高雄市','屏東縣','宜蘭縣','花蓮縣','臺東縣','澎湖縣','金門縣','連江縣'];
-let map,lastPayload,activeOutlookDay=0;const layers={};
-const esc=(v='')=>String(v).replace(/[&<>"']/g,s=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[s]));
-const fmtTime=v=>!v?'—':new Intl.DateTimeFormat('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false,timeZone:'Asia/Taipei'}).format(new Date(v));
-const fmtDate=v=>!v?'—':new Intl.DateTimeFormat('zh-TW',{month:'long',day:'numeric',weekday:'short',timeZone:'Asia/Taipei'}).format(new Date(v+'T00:00:00+08:00'));
-function relative(v){if(!v)return'—';const m=Math.max(0,Math.round((Date.now()-new Date(v))/60000));if(m<1)return'剛剛';if(m<60)return m+' 分前';const h=Math.floor(m/60);return h<24?h+' 小時前':Math.floor(h/24)+' 天前'}
-function isClosed(s=''){const x=s.replace(/\s/g,'');return(x.includes('停止上班')||x.includes('停止上課')||x.includes('已達停止上班'))&&!x.includes('未達停止上班')&&!x.includes('照常上班')}
-const pctClass=p=>p>=75?'high':p>=35?'mid':'low',riskColor=(p,o)=>o||p>=75?COLORS.high:p>=30?COLORS.mid:COLORS.low;
-function initMap(){if(!window.L)return;map=L.map('map',{zoomControl:true,worldCopyJump:true}).setView([23.8,124.5],5);L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:10,attribution:'&copy; OpenStreetMap &copy; CARTO'}).addTo(map);['actual','forecast','wind','radius','marker','risk'].forEach(k=>layers[k]=L.layerGroup().addTo(map));document.querySelectorAll('.map-toggle').forEach(b=>b.onclick=()=>{const k=b.dataset.layer;b.classList.toggle('active');b.classList.contains('active')?layers[k].addTo(map):map.removeLayer(layers[k])})}
-function addClass(l,c){l.on('add',()=>{if(l._path)l._path.classList.add(c)})}
-function hourOffset(a,b){return!a||!b?'?':Math.max(0,Math.round((new Date(b)-new Date(a))/36e5))}
-function stormPopup(t,p,label){return`<strong>${esc(t.name)}｜${label}</strong><div class="popup-sub">${fmtTime(p.time)}<br>${p.lat?.toFixed?.(1)??p.lat}°N / ${p.lon?.toFixed?.(1)??p.lon}°E${p.pressure_hpa?`<br>${p.pressure_hpa} hPa`:''}${p.max_wind_ms!=null?`・${p.max_wind_ms} m/s`:''}${p.forecast_radius_km?`<br>預測半徑 ${p.forecast_radius_km} km`:''}</div>`}
-function renderMap(data){if(!map)return;Object.values(layers).forEach(x=>x.clearLayers());const bounds=[];(data.predictions||[]).forEach(p=>{const off=isClosed(p.official_status||''),c=riskColor(p.score,off);L.circleMarker([p.lat,p.lon],{radius:4.5+(p.score/100)*4.5,color:c,weight:1.2,fillColor:c,fillOpacity:.62}).bindPopup(`<strong>${esc(p.county)}</strong><div class="popup-sub">明日風險 ${p.score}/100${p.closest_track_km!=null?`<br>中心距 ${p.closest_track_km} km`:''}</div>`).addTo(layers.risk)});(data.typhoons||[]).forEach(t=>{const tr=(t.track||[]).filter(p=>Number.isFinite(+p.lat)&&Number.isFinite(+p.lon)),actual=tr.filter(p=>p.kind==='actual'),forecast=tr.filter(p=>p.kind==='forecast'),cur=t.current||actual.at(-1)||{};[...actual,...forecast].forEach(p=>bounds.push([p.lat,p.lon]));if(actual.length>1){const l=L.polyline(actual.map(p=>[p.lat,p.lon]),{color:COLORS.actual,weight:3.4,opacity:.85}).addTo(layers.actual);addClass(l,'path-actual')}if(forecast.length){const s=actual.at(-1)||cur,coords=(s.lat!=null?[[s.lat,s.lon]]:[]).concat(forecast.map(p=>[p.lat,p.lon]));const l=L.polyline(coords,{color:COLORS.forecast,weight:3.6,opacity:.92,dashArray:'10 9'}).addTo(layers.forecast);addClass(l,'path-forecast')}forecast.forEach(p=>{if(p.forecast_radius_km){const c=L.circle([p.lat,p.lon],{radius:+p.forecast_radius_km*1000,color:COLORS.forecast,weight:1,opacity:.32,dashArray:'4 6',fillColor:COLORS.forecast,fillOpacity:.025,interactive:false}).addTo(layers.radius);addClass(c,'forecast-radius')}L.circleMarker([p.lat,p.lon],{radius:4.5,color:'#fff1d4',weight:1.5,fillColor:COLORS.forecast,fillOpacity:.9}).bindPopup(stormPopup(t,p,'官方預測')).addTo(layers.marker);L.marker([p.lat,p.lon],{interactive:false,icon:L.divIcon({className:'forecast-label',html:`<div class="forecast-badge">+${hourOffset(cur.time,p.time)}h</div>`,iconSize:[46,22],iconAnchor:[23,-7]})}).addTo(layers.marker)});if(cur.lat!=null){if(cur.radius15_km){const c=L.circle([cur.lat,cur.lon],{radius:+cur.radius15_km*1000,color:COLORS.ring7,weight:1.5,opacity:.72,fillColor:COLORS.ring7,fillOpacity:.07,interactive:false}).addTo(layers.wind);addClass(c,'wind-ring-7')}if(cur.radius25_km){const c=L.circle([cur.lat,cur.lon],{radius:+cur.radius25_km*1000,color:COLORS.ring10,weight:1.6,opacity:.82,fillColor:COLORS.ring10,fillOpacity:.085,interactive:false}).addTo(layers.wind);addClass(c,'wind-ring-10')}L.marker([cur.lat,cur.lon],{zIndexOffset:1000,icon:L.divIcon({className:'typhoon-icon-wrap',html:'<div class="typhoon-eye"></div>',iconSize:[38,38],iconAnchor:[19,19]})}).bindPopup(stormPopup(t,cur,'目前中心')).addTo(layers.marker);L.marker([cur.lat,cur.lon],{interactive:false,zIndexOffset:999,icon:L.divIcon({className:'current-label',html:`<div class="current-badge">${esc(t.name)}・現在</div>`,iconSize:[110,24],iconAnchor:[55,-23]})}).addTo(layers.marker)}});if(bounds.length)map.fitBounds(bounds,{padding:[52,52],maxZoom:6});else map.setView([23.8,121],6)}
-function renderStorms(data){const w=document.getElementById('stormList'),s=data.typhoons||[];if(!s.length){w.innerHTML='<div class="empty">目前無活動颱風。</div>';return}w.innerHTML=s.map(t=>{const c=t.current||{};return`<div class="storm-card"><div class="storm-top"><div class="storm-name">${t.number?`第 ${esc(t.number)} 號 `:''}${esc(t.name)}<small>${esc(t.name_en||'')}・${fmtTime(t.report_time)}</small></div><div class="storm-class">${esc(t.intensity||t.class||'熱帶系統')}</div></div><div class="storm-metrics"><div class="mini"><span>中心氣壓</span><strong>${c.pressure_hpa?c.pressure_hpa+' hPa':'—'}</strong></div><div class="mini"><span>移動方向</span><strong>${esc(c.direction||'—')}</strong></div><div class="mini"><span>移動速度</span><strong>${c.speed_kmh!=null?c.speed_kmh+' km/h':'—'}</strong></div><div class="mini"><span>最大風速</span><strong>${c.max_wind_ms!=null?c.max_wind_ms+' m/s':'—'}</strong></div></div><div class="radius-strip">${c.radius15_km?`<span class="radius-pill r7">7級風圈 ${c.radius15_km} km</span>`:''}${c.radius25_km?`<span class="radius-pill r10">10級風圈 ${c.radius25_km} km</span>`:''}</div>${c.moving_prediction?`<div class="reason">${esc(c.moving_prediction)}</div>`:''}</div>`}).join('')}
-function renderOfficial(data){const o=data.official_closures||{},rows=o.rows||[],closed=rows.filter(x=>isClosed(x.status||'')),n=document.getElementById('officialNotice');if(!o.fetch_ok){n.className='notice bad';n.textContent='官方資料暫時無法確認。'}else if(closed.length){n.className='notice bad';n.innerHTML=`目前有 <strong>${closed.length}</strong> 個縣市含停班或停課公告：${closed.map(x=>esc(x.county)).join('、')}`}else{n.className='notice';n.textContent='目前沒有可解析的官方停班停課公告。'}document.getElementById('officialUpdate').textContent=o.updated_text?'官方更新：'+o.updated_text:'';const by=new Map(rows.map(x=>[x.county,x.status]));document.getElementById('countyGrid').innerHTML=cityOrder.map(c=>{const s=by.get(c)||'';return`<div class="county ${isClosed(s)?'closed':''}"><div class="name">${c}</div><div class="state">${esc(s||'尚無官方公告')}</div></div>`}).join('')}
-function fallbackLikelihood(score){const p=100/(1+Math.exp(-(score-52)/10.5));return Math.round(Math.max(2,Math.min(97,p)))}
-function getOutlook(data){if(data.holiday_outlook?.days?.length)return data.holiday_outlook;const tomorrow=(data.predictions||[]).map(p=>({county:p.county,date:data.target_date,day_offset:1,risk_score:p.score,likelihood_pct:fallbackLikelihood(p.score),confidence:'中',official:isClosed(p.official_status||''),official_status:p.official_status||'',weather:p.weather||{},closest_track_km:p.closest_track_km,reasons:p.reasons||[]}));return{updated_at:data.generated_at,days:[{date:data.target_date,day_offset:1,counties:tomorrow}]}}
-function renderOutlook(data){const o=getOutlook(data),days=o.days||[];activeOutlookDay=Math.min(activeOutlookDay,Math.max(0,days.length-1));document.getElementById('outlookUpdated').textContent=o.updated_at?'模型 '+fmtTime(o.updated_at):'';document.getElementById('outlookTabs').innerHTML=days.map((d,i)=>`<button class="outlook-tab ${i===activeOutlookDay?'active':''}" data-i="${i}">${i===0?'明天':'後天'}｜${fmtDate(d.date)}<small>${i===0?'較接近即時條件':'不確定性較高'}</small></button>`).join('');document.querySelectorAll('.outlook-tab').forEach(b=>b.onclick=()=>{activeOutlookDay=+b.dataset.i;renderOutlook(data)});const day=days[activeOutlookDay];if(!day){document.getElementById('likelihoodGrid').innerHTML='<div class="empty">模型資料正在產生。</div>';return}const list=day.counties||[],top=list[0],high=list.filter(x=>x.likelihood_pct>=70&&!x.official).length,official=list.filter(x=>x.official).length;document.getElementById('outlookSummary').innerHTML=`<div class="mini"><span>最高模型可能性</span><strong>${top?top.likelihood_pct+'%':'—'}</strong></div><div class="mini"><span>70% 以上縣市</span><strong>${high}</strong></div><div class="mini"><span>官方已公告</span><strong>${official}</strong></div>`;document.getElementById('likelihoodGrid').innerHTML=list.map(x=>{const w=x.weather||{},reasons=(x.reasons||[]).join('・')||'目前風雨條件偏低';return`<div class="likelihood ${x.official?'official':''}" style="--p:${x.official?100:x.likelihood_pct}%"><div class="likelihood-top"><div><div class="likelihood-name">${esc(x.county)}</div><div class="confidence">可信度：${esc(x.confidence||'—')}・風險指數 ${x.risk_score??'—'}/100</div></div>${x.official?'<span class="official-chip">官方公告</span>':`<div class="likelihood-pct ${pctClass(x.likelihood_pct)}">${x.likelihood_pct}%</div>`}</div><div class="weather"><span>雨 ${w.precip_mm??'—'} mm</span><span>陣風 ${w.gust_kmh??'—'} km/h</span><span>均風 ${w.wind_kmh??'—'} km/h</span>${x.closest_track_km!=null?`<span>中心距 ${x.closest_track_km} km</span>`:''}</div><div class="reason">${esc(x.official_status||reasons)}</div></div>`}).join('')}
-function renderPredictions(data){document.getElementById('predictGrid').innerHTML=(data.predictions||[]).slice(0,12).map(p=>`<div class="predict"><div class="predict-top"><strong>${esc(p.county)}</strong><span>${p.score}/100</span></div><div class="weather"><span>${esc(p.level||'')}</span><span>雨 ${p.weather?.precip_mm??'—'} mm</span><span>陣風 ${p.weather?.gust_kmh??'—'} km/h</span></div></div>`).join('')}
-function renderSummary(data){const storms=data.typhoons||[],o=data.official_closures||{},closed=(o.rows||[]).filter(x=>isClosed(x.status||'')),out=getOutlook(data),items=(out.days||[]).flatMap(d=>d.counties||[]).filter(x=>!x.official).sort((a,b)=>b.likelihood_pct-a.likelihood_pct),top=items[0];document.getElementById('stormCount').textContent=storms.length;document.getElementById('stormSummary').textContent=storms.map(x=>x.name).join('、')||'目前無活動系統';document.getElementById('closureCount').textContent=o.fetch_ok?closed.length:'?';document.getElementById('closureSummary').textContent=closed.length?'已有官方公告':'目前無官方公告';document.getElementById('maxLikelihood').textContent=top?top.likelihood_pct+'%':'—';document.getElementById('maxLikelihoodCounty').textContent=top?`${top.county}・${fmtDate(top.date)}`:'模型資料待更新';document.getElementById('updatedAgo').textContent=relative(data.generated_at);document.getElementById('updatedAt').textContent=fmtTime(data.generated_at);document.getElementById('mapDataTime').textContent='氣象 '+fmtTime(data.typhoon_updated_at||data.jma_updated_at);document.getElementById('liveStatus').textContent=`資料彙整 ${fmtTime(data.generated_at)}・路徑每 5 分鐘校準`;document.getElementById('mapHeadline').textContent=storms.length?`目前 ${storms.length} 個活動熱帶系統`:'目前無活動颱風';document.getElementById('mapSub').textContent=storms.map(x=>`${x.name} ${x.intensity||x.class||''}`).join('・')||'仍顯示縣市風雨風險。';document.getElementById('disclaimer').textContent=data.disclaimer||'官方停班停課以行政院人事行政總處及地方政府公告為準。'}
-function renderSources(data){const s=data.sources||{},links=[['CWA 即時颱風',s.cwa_live],['CWA 路徑',s.cwa_route],['人事行政總處',s.dgpa],['NCDR CAP',s.ncdr_closures],['Open-Meteo',s.open_meteo],['停班停課法規',s.dgpa_rules]].filter(x=>x[1]);document.getElementById('sourceLinks').innerHTML=links.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)} ↗</a>`).join('')}
-function render(data){lastPayload=data;renderSummary(data);renderMap(data);renderStorms(data);renderOfficial(data);renderOutlook(data);renderPredictions(data);renderSources(data)}
-async function load(){const b=document.getElementById('refreshBtn');b.disabled=true;b.textContent='更新中…';try{const r=await fetch(DATA_URL+'?v='+Date.now(),{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);render(await r.json())}catch(e){document.getElementById('liveStatus').textContent='資料暫時讀取失敗';console.error(e)}finally{b.disabled=false;b.textContent='↻ 重新整理'}}
-const VERSION_KEY='typhoon-pwa-version-v1';let reloading=false;
-function toastUpdate(){document.getElementById('updateToast')?.classList.add('show')}
-async function checkAppVersion(){try{const r=await fetch('./typhoon-version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json(),v=j.version;if(!v)return;const prev=localStorage.getItem(VERSION_KEY);if(!prev){localStorage.setItem(VERSION_KEY,v);return}if(prev!==v){localStorage.setItem(VERSION_KEY,v);toastUpdate();setTimeout(()=>location.reload(),650)}}catch{}}
-async function enablePwa(){const chip=document.getElementById('pwaChip');if(!('serviceWorker'in navigator)){chip.textContent='此瀏覽器不支援 Service Worker';return}try{const reg=await navigator.serviceWorker.register('./typhoon-sw.js',{scope:'./typhoon.html',updateViaCache:'none'});chip.textContent='PWA 自動更新已啟用';reg.update();setInterval(()=>reg.update(),60000);navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloading)return;reloading=true;toastUpdate();setTimeout(()=>location.reload(),500)});document.addEventListener('visibilitychange',()=>{if(!document.hidden){reg.update();checkAppVersion()}});window.addEventListener('focus',checkAppVersion);setInterval(checkAppVersion,120000);checkAppVersion()}catch(e){chip.textContent='PWA 更新暫時無法啟用';console.warn(e)}}
-document.getElementById('refreshBtn').onclick=load;initMap();load();enablePwa();setInterval(load,5*60*1000);setInterval(()=>{if(lastPayload)document.getElementById('updatedAgo').textContent=relative(lastPayload.generated_at)},60000);
-</script>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./typhoon.html">
+        <div class="brand-mark" aria-hidden="true"></div>
+        <div>
+          <p class="eyebrow">EYE OF STORM</p>
+          <h1>風眼｜颱風戰情室</h1>
+        </div>
+      </a>
+      <div class="actions">
+        <a class="linkbtn rain-link" href="./index.html">← 雨境</a>
+        <button id="refreshBtn" type="button">↻ 重新整理</button>
+      </div>
+    </header>
+
+    <div id="healthBanner" class="health-banner hidden" role="alert"></div>
+
+    <section class="hero">
+      <article class="panel hero-main">
+        <div class="statusline">
+          <i id="liveDot" class="live-dot"></i>
+          <span id="liveStatus">正在取得最新資料…</span>
+        </div>
+        <h2 class="hero-title">看懂颱風下一步，<span>連明後兩天放假可能性</span>一起算。</h2>
+        <p class="hero-copy">颱風中心與路徑採中央氣象署官方資料；停班停課採 DGPA／NCDR 官方公告。模型估計與政府決策分開呈現，不會把推測當成官方結果。</p>
+        <div class="chips">
+          <span class="chip">CWA 官方路徑</span>
+          <span class="chip">7／10 級風圈</span>
+          <span class="chip">明日＋後日模型</span>
+          <span class="chip monsoon hidden" id="monsoonChip">目前無颱風・僅季風／強風參考</span>
+          <span class="chip pwa" id="pwaChip">PWA 自動更新啟用中</span>
+        </div>
+      </article>
+      <aside class="panel summary">
+        <div class="stat">
+          <span>活動系統</span>
+          <strong id="stormCount">—</strong>
+          <small id="stormSummary">讀取中</small>
+        </div>
+        <div class="stat">
+          <span>官方停班停課</span>
+          <strong id="closureCount">—</strong>
+          <small id="closureSummary">讀取中</small>
+        </div>
+        <div class="stat">
+          <span>兩日最高可能性</span>
+          <strong id="maxLikelihood">—</strong>
+          <small id="maxLikelihoodCounty">讀取中</small>
+        </div>
+        <div class="stat">
+          <span>資料更新</span>
+          <strong id="updatedAgo">—</strong>
+          <small id="updatedAt">讀取中</small>
+        </div>
+      </aside>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <span class="tag">Live track</span>
+          <h2>颱風最新動向與預測路線</h2>
+          <p>青色為實況、橘色為官方預測；風圈與預測半徑可獨立切換。</p>
+        </div>
+        <span id="mapDataTime" class="tag"></span>
+      </div>
+      <article class="panel map-panel">
+        <div class="map-wrap">
+          <div class="map-overlay">
+            <strong id="mapHeadline">等待資料</strong>
+            <span id="mapSub">正在建立颱風戰情圖。</span>
+          </div>
+          <div class="map-controls">
+            <button class="map-toggle active" type="button" data-layer="wind">7/10級風圈</button>
+            <button class="map-toggle active" type="button" data-layer="radius">預測半徑</button>
+            <button class="map-toggle active" type="button" data-layer="risk">縣市風險</button>
+            <button class="map-toggle" type="button" id="resetMapBtn">重設視野</button>
+          </div>
+          <div class="map-legend" aria-hidden="true">
+            <span><i class="lg-line actual"></i>實況</span>
+            <span><i class="lg-line forecast"></i>預測</span>
+            <span><i class="lg-dot r7"></i>7級風圈</span>
+            <span><i class="lg-dot r10"></i>10級風圈</span>
+            <span><i class="lg-dot risk"></i>縣市風險</span>
+          </div>
+          <div id="map"></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section two-col">
+      <article class="panel card">
+        <div class="section-head">
+          <div>
+            <span class="tag">Storm detail</span>
+            <h2>活動颱風</h2>
+            <p>中心位置、氣壓、移動方向、風速與風圈。</p>
+          </div>
+        </div>
+        <div id="stormList" class="storm-list"><div class="empty">讀取中…</div></div>
+      </article>
+      <article class="panel card">
+        <div class="section-head">
+          <div>
+            <span class="tag">Official</span>
+            <h2>官方停班停課</h2>
+            <p>DGPA／NCDR 官方公告優先於模型。</p>
+          </div>
+        </div>
+        <div id="officialNotice" class="notice">正在核對官方公告…</div>
+        <div id="officialUpdate" style="margin-top:10px;color:var(--muted);font-size:11.5px"></div>
+        <div id="pinnedOfficialStrip" class="pinned-strip"></div>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <span class="tag">Two-day outlook</span>
+          <h2>明天＋後天｜放假模型估計可能性</h2>
+          <p>每天獨立依風、雨與官方颱風預測中心距離重新計算；點選縣市旁「☆」可釘選常用縣市。</p>
+        </div>
+        <span id="outlookUpdated" class="tag"></span>
+      </div>
+      <article class="panel card">
+        <div id="nonTyphoonBanner" class="notice monsoon-alert hidden">
+          <strong>提醒：目前無活動颱風。</strong>下方放假％仍保留原本風雨模型公式，反映的是東北季風或一般強風降雨預報（例如離島強陣風），僅供風雨強度參考，並非颱風假預告；是否停班停課請一律以政府官方公告為準。
+        </div>
+        <div class="notice warn" style="margin-bottom:13px">百分比為啟發式風雨模型估計，不是經歷史樣本校準後的統計機率。若政府已公告該日停班或停課，卡片直接顯示「官方公告」。</div>
+        <div class="outlook-controls">
+          <div id="outlookTabs" class="outlook-tabs"></div>
+          <div class="filter-bar">
+            <input id="countySearch" class="search-input" type="search" placeholder="搜尋縣市（例：台北、澎湖）" aria-label="搜尋縣市">
+            <button type="button" class="filter-btn active" data-filter="all">全部</button>
+            <button type="button" class="filter-btn" data-filter="pinned">已釘選</button>
+            <button type="button" class="filter-btn" data-filter="high">≥ 70%</button>
+            <button type="button" class="filter-btn" data-filter="mid">≥ 35%</button>
+            <button type="button" class="filter-btn" data-filter="official">官方公告</button>
+          </div>
+        </div>
+        <div id="outlookSummary" class="outlook-summary"></div>
+        <div id="likelihoodGrid" class="likelihood-grid">
+          <div class="empty" style="grid-column:1/-1">正在建立兩日模型…</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <span class="tag">22 cities &amp; counties</span>
+          <h2>各縣市官方放假訊息</h2>
+          <p>官方公告與模型結果分開，避免把預測誤認成政府決定。</p>
+        </div>
+      </div>
+      <article class="panel card">
+        <div id="countyGrid" class="county-grid">
+          <div class="empty" style="grid-column:1/-1">讀取中…</div>
+        </div>
+      </article>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <div>
+          <span class="tag">Tomorrow risk</span>
+          <h2>明日風雨風險指數</h2>
+          <p id="predictSub">保留原本風險指數，方便與兩日模型估計互相比對。</p>
+        </div>
+        <span id="predictMeta" class="tag"></span>
+      </div>
+      <article class="panel card">
+        <div id="predictGrid" class="predict-grid"></div>
+        <div class="expand-wrap">
+          <button id="togglePredictBtn" type="button" class="hidden">展開全部 22 縣市</button>
+        </div>
+      </article>
+    </section>
+
+    <footer class="footer">
+      <div id="disclaimer"></div>
+      <div class="source-links" id="sourceLinks"></div>
+    </footer>
+  </main>
+
+  <div class="update-toast" id="updateToast" role="status" aria-live="polite">發現新版，正在更新…</div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin></script>
+  <script>
+    'use strict';
+
+    const DATA_URL = './data/typhoon-dashboard.json';
+    const PIN_KEY = 'typhoonPinnedCountiesV1';
+    const VERSION_KEY = 'typhoon-pwa-version-v1';
+    const COLORS = {
+      low: '#72e0ad',
+      mid: '#ffca70',
+      high: '#ff647e',
+      actual: '#73e7ff',
+      forecast: '#ffca70',
+      ring7: '#30bce7',
+      ring10: '#ff647e'
+    };
+    const CITY_ORDER = [
+      '基隆市', '臺北市', '新北市', '桃園市', '新竹市', '新竹縣', '苗栗縣', '臺中市',
+      '彰化縣', '南投縣', '雲林縣', '嘉義市', '嘉義縣', '臺南市', '高雄市', '屏東縣',
+      '宜蘭縣', '花蓮縣', '臺東縣', '澎湖縣', '金門縣', '連江縣'
+    ];
+
+    let map;
+    let lastPayload = null;
+    let lastBounds = [];
+    let activeOutlookDay = 0;
+    let activeFilter = 'all';
+    let searchQuery = '';
+    let showAllPredictions = false;
+    let reloading = false;
+    const layers = {};
+
+    function loadPinned() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(PIN_KEY) || '[]');
+        return new Set(Array.isArray(raw) ? raw.filter(x => CITY_ORDER.includes(x)) : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    const pinned = loadPinned();
+
+    function savePinned() {
+      try {
+        localStorage.setItem(PIN_KEY, JSON.stringify([...pinned]));
+      } catch {}
+    }
+
+    function togglePin(county) {
+      if (pinned.has(county)) pinned.delete(county);
+      else pinned.add(county);
+      savePinned();
+      if (lastPayload) {
+        renderOfficial(lastPayload);
+        renderOutlook(lastPayload);
+        renderPredictions(lastPayload);
+      }
+    }
+
+    const esc = (v = '') => String(v).replace(/[&<>"']/g, s => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    }[s]));
+
+    const normQuery = (v = '') => String(v).trim().replace(/台/g, '臺').toLowerCase();
+
+    function fmtTime(v) {
+      if (!v) return '—';
+      const d = new Date(v);
+      if (Number.isNaN(d.getTime())) return '—';
+      return new Intl.DateTimeFormat('zh-TW', {
+        month: 'numeric',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+        timeZone: 'Asia/Taipei'
+      }).format(d);
+    }
+
+    function fmtDate(v) {
+      if (!v) return '—';
+      const d = new Date(`${v}T00:00:00+08:00`);
+      if (Number.isNaN(d.getTime())) return esc(v);
+      return new Intl.DateTimeFormat('zh-TW', {
+        month: 'long',
+        day: 'numeric',
+        weekday: 'short',
+        timeZone: 'Asia/Taipei'
+      }).format(d);
+    }
+
+    function relative(v) {
+      if (!v) return '—';
+      const d = new Date(v);
+      if (Number.isNaN(d.getTime())) return '—';
+      const m = Math.max(0, Math.round((Date.now() - d.getTime()) / 60000));
+      if (m < 1) return '剛剛';
+      if (m < 60) return `${m} 分前`;
+      const h = Math.floor(m / 60);
+      return h < 24 ? `${h} 小時前` : `${Math.floor(h / 24)} 天前`;
+    }
+
+    function isClosed(s = '') {
+      const compact = String(s).replace(/\s/g, '');
+      if (!compact) return false;
+      const cleaned = compact.replace(/(?:尚)?未達停止上班(?:及上課|上課)?(?:標準)?/g, '');
+      return (
+        cleaned.includes('停止上班') ||
+        cleaned.includes('停止上課') ||
+        cleaned.includes('已達停止上班') ||
+        cleaned.includes('已達停止上課')
+      );
+    }
+
+    const pctClass = p => p >= 70 ? 'high' : p >= 35 ? 'mid' : 'low';
+    const scoreClass = p => p >= 75 ? 'high' : p >= 30 ? 'mid' : 'low';
+    const riskColor = (p, o) => o || p >= 75 ? COLORS.high : p >= 30 ? COLORS.mid : COLORS.low;
+
+    function fitMapView() {
+      if (!map) return;
+      if (lastBounds.length) map.fitBounds(lastBounds, { padding: [52, 52], maxZoom: 6 });
+      else map.setView([23.7, 121.0], 7);
+    }
+
+    function initMap() {
+      const container = document.getElementById('map');
+      if (!window.L) {
+        if (container) {
+          container.innerHTML = '<div class="map-fallback"><div><strong>地圖元件暫時無法載入</strong><br>可能處於離線狀態或外部圖資受限；下方颱風資訊、官方公告與縣市風險仍可正常瀏覽。</div></div>';
+        }
+        return;
+      }
+
+      map = L.map('map', { zoomControl: true, worldCopyJump: true, minZoom: 3, maxZoom: 11 }).setView([23.7, 121.0], 7);
+      const esriBase = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 11, className: 'esri-dark-tiles', attribution: 'Tiles &copy; Esri' }
+      ).addTo(map);
+      const esriRef = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+        { maxZoom: 11, opacity: 0.78, zIndex: 2, interactive: false }
+      ).addTo(map);
+      let esriErrors = 0;
+      let fallbackAdded = false;
+      esriBase.on('tileerror', () => {
+        esriErrors += 1;
+        if (esriErrors >= 3 && !fallbackAdded) {
+          fallbackAdded = true;
+          map.removeLayer(esriBase);
+          map.removeLayer(esriRef);
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 11,
+            className: 'osm-dark-tiles',
+            attribution: '&copy; OpenStreetMap contributors'
+          }).addTo(map);
+        }
+      });
+
+      ['actual', 'forecast', 'wind', 'radius', 'marker', 'risk'].forEach(k => {
+        layers[k] = L.layerGroup().addTo(map);
+      });
+
+      document.querySelectorAll('.map-toggle[data-layer]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.dataset.layer;
+          btn.classList.toggle('active');
+          if (btn.classList.contains('active')) layers[key].addTo(map);
+          else map.removeLayer(layers[key]);
+        });
+      });
+
+      const resetBtn = document.getElementById('resetMapBtn');
+      if (resetBtn) resetBtn.addEventListener('click', fitMapView);
+    }
+
+    function addClass(layer, className) {
+      if (layer._path) layer._path.classList.add(className);
+      layer.on('add', () => {
+        if (layer._path) layer._path.classList.add(className);
+      });
+    }
+
+    function hourOffset(a, b) {
+      return !a || !b ? '?' : Math.max(0, Math.round((new Date(b) - new Date(a)) / 36e5));
+    }
+
+    function stormPopup(t, p, label) {
+      const lat = p.lat?.toFixed?.(1) ?? p.lat;
+      const lon = p.lon?.toFixed?.(1) ?? p.lon;
+      return `<strong>${esc(t.name)}｜${esc(label)}</strong>
+        <div class="popup-sub">${esc(fmtTime(p.time))}<br>${esc(lat)}°N / ${esc(lon)}°E
+        ${p.pressure_hpa ? `<br>${esc(p.pressure_hpa)} hPa` : ''}
+        ${p.max_wind_ms != null ? `・${esc(p.max_wind_ms)} m/s` : ''}
+        ${p.forecast_radius_km ? `<br>70% 預測半徑 ${esc(p.forecast_radius_km)} km` : ''}</div>`;
+    }
+
+    function renderMap(data) {
+      if (!map) return;
+      Object.values(layers).forEach(group => group.clearLayers());
+      lastBounds = [];
+
+      (data.predictions || []).forEach(p => {
+        if (!Number.isFinite(+p.lat) || !Number.isFinite(+p.lon)) return;
+        const off = isClosed(p.official_status || '');
+        const c = riskColor(p.score, off);
+        L.circleMarker([p.lat, p.lon], {
+          radius: 5 + (p.score / 100) * 5,
+          color: c,
+          weight: 1.4,
+          fillColor: c,
+          fillOpacity: 0.65
+        })
+          .bindPopup(`<strong>${esc(p.county)}</strong><div class="popup-sub">明日風險 ${esc(p.score)}/100（${esc(p.level || '—')}）${p.weather?.gust_kmh != null ? `<br>陣風 ${esc(p.weather.gust_kmh)} km/h・雨 ${esc(p.weather.precip_mm ?? '—')} mm` : ''}${p.closest_track_km != null ? `<br>中心距 ${esc(p.closest_track_km)} km` : ''}</div>`)
+          .addTo(layers.risk);
+      });
+
+      (data.typhoons || []).forEach(t => {
+        const tr = (t.track || []).filter(p => Number.isFinite(+p.lat) && Number.isFinite(+p.lon));
+        const actual = tr.filter(p => p.kind === 'actual');
+        const forecast = tr.filter(p => p.kind === 'forecast');
+        const cur = t.current || actual.at(-1) || {};
+
+        [...actual, ...forecast].forEach(p => lastBounds.push([p.lat, p.lon]));
+
+        if (actual.length > 1) {
+          const line = L.polyline(actual.map(p => [p.lat, p.lon]), {
+            color: COLORS.actual,
+            weight: 3.4,
+            opacity: 0.88
+          }).addTo(layers.actual);
+          addClass(line, 'path-actual');
+        }
+
+        if (forecast.length) {
+          const startPt = actual.at(-1) || cur;
+          const coords = (startPt.lat != null ? [[startPt.lat, startPt.lon]] : []).concat(forecast.map(p => [p.lat, p.lon]));
+          const line = L.polyline(coords, {
+            color: COLORS.forecast,
+            weight: 3.6,
+            opacity: 0.92,
+            dashArray: '10 9'
+          }).addTo(layers.forecast);
+          addClass(line, 'path-forecast');
+        }
+
+        forecast.forEach(p => {
+          if (p.forecast_radius_km) {
+            const circle = L.circle([p.lat, p.lon], {
+              radius: +p.forecast_radius_km * 1000,
+              color: COLORS.forecast,
+              weight: 1,
+              opacity: 0.34,
+              dashArray: '4 6',
+              fillColor: COLORS.forecast,
+              fillOpacity: 0.03,
+              interactive: false
+            }).addTo(layers.radius);
+            addClass(circle, 'forecast-radius');
+          }
+          L.circleMarker([p.lat, p.lon], {
+            radius: 4.5,
+            color: '#fff1d4',
+            weight: 1.5,
+            fillColor: COLORS.forecast,
+            fillOpacity: 0.92
+          }).bindPopup(stormPopup(t, p, '官方預測')).addTo(layers.marker);
+
+          L.marker([p.lat, p.lon], {
+            interactive: false,
+            icon: L.divIcon({
+              className: 'forecast-label',
+              html: `<div class="forecast-badge">+${esc(hourOffset(cur.time, p.time))}h</div>`,
+              iconSize: [46, 22],
+              iconAnchor: [23, -7]
+            })
+          }).addTo(layers.marker);
+        });
+
+        if (cur.lat != null) {
+          if (cur.radius15_km) {
+            const c7 = L.circle([cur.lat, cur.lon], {
+              radius: +cur.radius15_km * 1000,
+              color: COLORS.ring7,
+              weight: 1.5,
+              opacity: 0.72,
+              fillColor: COLORS.ring7,
+              fillOpacity: 0.075,
+              interactive: false
+            }).addTo(layers.wind);
+            addClass(c7, 'wind-ring-7');
+          }
+          if (cur.radius25_km) {
+            const c10 = L.circle([cur.lat, cur.lon], {
+              radius: +cur.radius25_km * 1000,
+              color: COLORS.ring10,
+              weight: 1.6,
+              opacity: 0.84,
+              fillColor: COLORS.ring10,
+              fillOpacity: 0.09,
+              interactive: false
+            }).addTo(layers.wind);
+            addClass(c10, 'wind-ring-10');
+          }
+          L.marker([cur.lat, cur.lon], {
+            zIndexOffset: 1000,
+            icon: L.divIcon({
+              className: 'typhoon-icon-wrap',
+              html: '<div class="typhoon-eye"></div>',
+              iconSize: [42, 42],
+              iconAnchor: [21, 21]
+            })
+          }).bindPopup(stormPopup(t, cur, '目前中心')).addTo(layers.marker);
+
+          L.marker([cur.lat, cur.lon], {
+            interactive: false,
+            zIndexOffset: 999,
+            icon: L.divIcon({
+              className: 'current-label',
+              html: `<div class="current-badge">${esc(t.name)}・現在</div>`,
+              iconSize: [116, 24],
+              iconAnchor: [58, -24]
+            })
+          }).addTo(layers.marker);
+        }
+      });
+
+      fitMapView();
+    }
+
+    function renderHealth(data) {
+      const h = data.health || {};
+      const issues = [];
+      if (h.typhoon_error) issues.push(`颱風來源：${h.typhoon_error}`);
+      if (h.dgpa_error) issues.push(`人事行政總處：${h.dgpa_error}`);
+      if (h.ncdr_error) issues.push(`NCDR CAP：${h.ncdr_error}`);
+      if (h.weather_error_count > 0) issues.push(`縣市天氣抓取有 ${h.weather_error_count} 筆錯誤（已優先保留舊快取）`);
+      if (h.holiday_weather_error_count > 0) issues.push(`兩日模型天氣有 ${h.holiday_weather_error_count} 筆錯誤`);
+
+      const banner = document.getElementById('healthBanner');
+      if (!issues.length) {
+        banner.classList.add('hidden');
+        banner.textContent = '';
+        return;
+      }
+      banner.classList.remove('hidden');
+      banner.innerHTML = `<strong>部分資料來源異常：</strong>${esc(issues.join('；'))}`;
+    }
+
+    function renderStorms(data) {
+      const wrap = document.getElementById('stormList');
+      const storms = data.typhoons || [];
+      if (!storms.length) {
+        wrap.innerHTML = '<div class="empty">目前西北太平洋（CWA 警報清單）無活動颱風或熱帶性低氣壓。</div>';
+        return;
+      }
+      wrap.innerHTML = storms.map(t => {
+        const c = t.current || {};
+        return `<div class="storm-card">
+          <div class="storm-top">
+            <div class="storm-name">${t.number ? `第 ${esc(t.number)} 號 ` : ''}${esc(t.name)}<small>${esc(t.name_en || '')}${t.name_en ? '・' : ''}${esc(fmtTime(t.report_time))}</small></div>
+            <div class="storm-class">${esc(t.intensity || t.class || '熱帶系統')}</div>
+          </div>
+          <div class="storm-metrics">
+            <div class="mini"><span>中心氣壓</span><strong>${c.pressure_hpa ? `${esc(c.pressure_hpa)} hPa` : '—'}</strong></div>
+            <div class="mini"><span>移動方向</span><strong>${esc(c.direction || '—')}</strong></div>
+            <div class="mini"><span>移動速度</span><strong>${c.speed_kmh != null ? `${esc(c.speed_kmh)} km/h` : '—'}</strong></div>
+            <div class="mini"><span>最大風速</span><strong>${c.max_wind_ms != null ? `${esc(c.max_wind_ms)} m/s` : '—'}</strong></div>
+          </div>
+          <div class="radius-strip">
+            ${c.radius15_km ? `<span class="radius-pill r7">7 級風圈 ${esc(c.radius15_km)} km</span>` : ''}
+            ${c.radius25_km ? `<span class="radius-pill r10">10 級風圈 ${esc(c.radius25_km)} km</span>` : ''}
+          </div>
+          ${c.moving_prediction ? `<div class="reason">${esc(c.moving_prediction)}</div>` : ''}
+        </div>`;
+      }).join('');
+    }
+
+    function renderOfficial(data) {
+      const o = data.official_closures || {};
+      const rows = o.rows || [];
+      const closed = rows.filter(x => isClosed(x.status || ''));
+      const notice = document.getElementById('officialNotice');
+
+      if (!o.fetch_ok) {
+        notice.className = 'notice bad';
+        notice.textContent = '官方資料暫時無法確認，請直接點擊下方人事行政總處連結查閱。';
+      } else if (closed.length) {
+        notice.className = 'notice bad';
+        notice.innerHTML = `目前有 <strong>${closed.length}</strong> 個縣市含停班或停課公告：${closed.map(x => esc(x.county)).join('、')}`;
+      } else {
+        notice.className = 'notice';
+        notice.textContent = '目前沒有可解析的官方停班停課公告。';
+      }
+
+      const sourceNote = o.machine_source ? `（${o.machine_source}）` : '';
+      document.getElementById('officialUpdate').textContent = o.updated_text
+        ? `官方更新：${o.updated_text} ${sourceNote}`
+        : `來源：${o.machine_source || 'DGPA / NCDR'}`;
+
+      const byCounty = new Map(rows.map(x => [x.county, x.status]));
+      const pinnedStrip = document.getElementById('pinnedOfficialStrip');
+      if (pinned.size) {
+        pinnedStrip.innerHTML = [...pinned].map(c => {
+          const st = byCounty.get(c) || '尚無公告';
+          return `<span class="pinned-pill">★ ${esc(c)}：${esc(st.slice(0, 26))}${st.length > 26 ? '…' : ''}</span>`;
+        }).join('');
+      } else {
+        pinnedStrip.innerHTML = '';
+      }
+
+      const ordered = [...CITY_ORDER].sort((a, b) => Number(pinned.has(b)) - Number(pinned.has(a)));
+      document.getElementById('countyGrid').innerHTML = ordered.map(c => {
+        const s = byCounty.get(c) || '';
+        const isPin = pinned.has(c);
+        return `<div class="county ${isClosed(s) ? 'closed' : ''} ${isPin ? 'pinned' : ''}">
+          <div class="name"><span>${esc(c)}</span>${isPin ? '<span style="color:var(--amber);font-size:11px">★</span>' : ''}</div>
+          <div class="state">${esc(s || '尚無官方公告')}</div>
+        </div>`;
+      }).join('');
+    }
+
+    function fallbackLikelihood(score) {
+      if (score <= 0) return 2;
+      const p = 100 / (1 + Math.exp(-(score - 52) / 10.5));
+      return Math.round(Math.max(2, Math.min(97, p)));
+    }
+
+    function getOutlook(data) {
+      if (data.holiday_outlook?.days?.length) return data.holiday_outlook;
+      const tomorrow = (data.predictions || []).map(p => ({
+        county: p.county,
+        date: data.target_date,
+        day_offset: 1,
+        risk_score: p.score,
+        likelihood_pct: fallbackLikelihood(p.score),
+        confidence: '中',
+        official: isClosed(p.official_status || ''),
+        official_status: p.official_status || '',
+        weather: p.weather || {},
+        closest_track_km: p.closest_track_km,
+        reasons: p.reasons || []
+      }));
+      return { updated_at: data.generated_at, non_typhoon: !(data.typhoons || []).length, days: [{ date: data.target_date, day_offset: 1, counties: tomorrow }] };
+    }
+
+    function renderOutlook(data) {
+      const o = getOutlook(data);
+      const days = o.days || [];
+      const nonTyphoon = !(data.typhoons || []).length;
+      activeOutlookDay = Math.min(activeOutlookDay, Math.max(0, days.length - 1));
+
+      document.getElementById('nonTyphoonBanner').classList.toggle('hidden', !nonTyphoon);
+
+      const metaParts = [];
+      if (o.updated_at) metaParts.push(`天氣 ${fmtTime(o.updated_at)}`);
+      if (o.rescored_at) metaParts.push(`重算 ${fmtTime(o.rescored_at)}`);
+      document.getElementById('outlookUpdated').textContent = metaParts.join('・');
+
+      const tabsEl = document.getElementById('outlookTabs');
+      tabsEl.innerHTML = days.map((d, i) => `
+        <button type="button" class="outlook-tab ${i === activeOutlookDay ? 'active' : ''}" data-i="${i}">
+          ${i === 0 ? '明天' : '後天'}｜${esc(fmtDate(d.date))}
+          <small>${i === 0 ? '較接近即時條件' : '不確定性較高'}</small>
+        </button>`).join('');
+
+      tabsEl.querySelectorAll('.outlook-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeOutlookDay = +btn.dataset.i;
+          renderOutlook(data);
+        });
+      });
+
+      const day = days[activeOutlookDay];
+      const grid = document.getElementById('likelihoodGrid');
+      if (!day) {
+        grid.innerHTML = '<div class="empty" style="grid-column:1/-1">模型資料正在產生。</div>';
+        return;
+      }
+
+      const rawList = day.counties || [];
+      const top = [...rawList].sort((a, b) => (b.likelihood_pct || 0) - (a.likelihood_pct || 0))[0];
+      const highCount = rawList.filter(x => x.likelihood_pct >= 70 && !x.official).length;
+      const officialCount = rawList.filter(x => x.official).length;
+
+      document.getElementById('outlookSummary').innerHTML = `
+        <div class="mini"><span>最高模型可能性${nonTyphoon ? '（非颱風）' : ''}</span><strong>${top ? `${top.likelihood_pct}%` : '—'}</strong></div>
+        <div class="mini"><span>70% 以上縣市</span><strong>${highCount}</strong></div>
+        <div class="mini"><span>官方已公告</span><strong>${officialCount}</strong></div>`;
+
+      const q = normQuery(searchQuery);
+      const filtered = rawList
+        .filter(x => {
+          if (q && !normQuery(x.county).includes(q)) return false;
+          if (activeFilter === 'pinned') return pinned.has(x.county);
+          if (activeFilter === 'high') return x.likelihood_pct >= 70 || x.official;
+          if (activeFilter === 'mid') return x.likelihood_pct >= 35 || x.official;
+          if (activeFilter === 'official') return Boolean(x.official);
+          return true;
+        })
+        .sort((a, b) => (
+          Number(Boolean(b.official)) - Number(Boolean(a.official)) ||
+          Number(pinned.has(b.county)) - Number(pinned.has(a.county)) ||
+          (b.likelihood_pct || 0) - (a.likelihood_pct || 0) ||
+          a.county.localeCompare(b.county, 'zh-Hant')
+        ));
+
+      if (!filtered.length) {
+        const hint = activeFilter === 'pinned' && !pinned.size
+          ? '尚未釘選縣市；點擊卡片右上角或縣市旁的「☆」即可釘選。'
+          : '目前篩選條件下沒有符合的縣市。';
+        grid.innerHTML = `<div class="empty" style="grid-column:1/-1">${hint}</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(x => {
+        const w = x.weather || {};
+        const reasons = (x.reasons || []).join('・') || '目前風雨條件偏低';
+        const isPin = pinned.has(x.county);
+        const showMonsoonTag = nonTyphoon && !x.official && x.likelihood_pct >= 35;
+        return `<div class="likelihood ${x.official ? 'official' : ''} ${isPin ? 'pinned' : ''}" style="--p:${x.official ? 100 : x.likelihood_pct}%">
+          <div class="likelihood-top">
+            <div>
+              <div class="county-title-row">
+                <span class="likelihood-name">${esc(x.county)}</span>
+                <button type="button" class="pin-btn ${isPin ? 'active' : ''}" data-pin="${esc(x.county)}" aria-label="${isPin ? '取消釘選' : '釘選'}${esc(x.county)}" aria-pressed="${isPin}">${isPin ? '★' : '☆'}</button>
+                ${showMonsoonTag ? '<span class="non-typhoon-tag">非颱風風雨</span>' : ''}
+              </div>
+              <div class="confidence">可信度：${esc(x.confidence || '—')}・風險指數 ${esc(x.risk_score ?? '—')}/100</div>
+            </div>
+            ${x.official
+              ? '<span class="official-chip">官方公告</span>'
+              : `<div class="likelihood-pct ${pctClass(x.likelihood_pct)}">${esc(x.likelihood_pct)}%</div>`}
+          </div>
+          <div class="weather">
+            <span>雨 ${w.precip_mm ?? '—'} mm</span>
+            <span>陣風 ${w.gust_kmh ?? '—'} km/h</span>
+            <span>均風 ${w.wind_kmh ?? '—'} km/h</span>
+            ${x.closest_track_km != null ? `<span>中心距 ${esc(x.closest_track_km)} km</span>` : ''}
+          </div>
+          <div class="reason">${esc(x.official_status || reasons)}</div>
+        </div>`;
+      }).join('');
+
+      grid.querySelectorAll('.pin-btn').forEach(btn => {
+        btn.addEventListener('click', () => togglePin(btn.dataset.pin));
+      });
+    }
+
+    function renderPredictions(data) {
+      const list = [...(data.predictions || [])].sort((a, b) => (
+        Number(pinned.has(b.county)) - Number(pinned.has(a.county)) ||
+        (b.score || 0) - (a.score || 0) ||
+        a.county.localeCompare(b.county, 'zh-Hant')
+      ));
+      const meta = [];
+      if (data.target_date) meta.push(`目標日 ${data.target_date}`);
+      if (data.weather_updated_at) meta.push(`天氣 ${fmtTime(data.weather_updated_at)}`);
+      document.getElementById('predictMeta').textContent = meta.join('・');
+
+      const visible = showAllPredictions ? list : list.slice(0, 12);
+      document.getElementById('predictGrid').innerHTML = visible.map(p => {
+        const isPin = pinned.has(p.county);
+        const reasons = (p.reasons || []).join('・');
+        return `<div class="predict ${isPin ? 'pinned' : ''}">
+          <div class="predict-top">
+            <strong>${isPin ? '★ ' : ''}${esc(p.county)}</strong>
+            <span class="predict-score ${scoreClass(p.score)}">${esc(p.score)}/100</span>
+          </div>
+          <div class="weather">
+            <span>${esc(p.level || '—')}</span>
+            <span>雨 ${p.weather?.precip_mm ?? '—'} mm</span>
+            <span>陣風 ${p.weather?.gust_kmh ?? '—'} km/h</span>
+            <span>均風 ${p.weather?.wind_kmh ?? '—'} km/h</span>
+          </div>
+          ${reasons ? `<div class="reason">${esc(reasons)}</div>` : ''}
+        </div>`;
+      }).join('');
+
+      const btn = document.getElementById('togglePredictBtn');
+      if (list.length > 12) {
+        btn.classList.remove('hidden');
+        btn.textContent = showAllPredictions ? '收合為前 12 縣市' : `展開全部 ${list.length} 縣市`;
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function renderSummary(data) {
+      const storms = data.typhoons || [];
+      const nonTyphoon = storms.length === 0;
+      const o = data.official_closures || {};
+      const closed = (o.rows || []).filter(x => isClosed(x.status || ''));
+      const out = getOutlook(data);
+      const items = (out.days || [])
+        .flatMap(d => d.counties || [])
+        .filter(x => !x.official)
+        .sort((a, b) => (b.likelihood_pct || 0) - (a.likelihood_pct || 0));
+      const top = items[0];
+
+      document.getElementById('monsoonChip').classList.toggle('hidden', !nonTyphoon);
+      document.getElementById('liveDot').classList.toggle('warn', nonTyphoon && top && top.likelihood_pct >= 50);
+
+      document.getElementById('stormCount').textContent = storms.length;
+      document.getElementById('stormSummary').textContent = storms.map(x => x.name).join('、') || '目前無活動系統';
+      document.getElementById('closureCount').textContent = o.fetch_ok ? closed.length : '?';
+      document.getElementById('closureSummary').textContent = closed.length ? '已有官方公告' : '目前無官方公告';
+      document.getElementById('maxLikelihood').textContent = top ? `${top.likelihood_pct}%` : '—';
+      document.getElementById('maxLikelihoodCounty').textContent = top
+        ? `${top.county}・${fmtDate(top.date)}${nonTyphoon ? '（非颱風風雨）' : ''}`
+        : '模型資料待更新';
+      document.getElementById('updatedAgo').textContent = relative(data.generated_at);
+      document.getElementById('updatedAt').textContent = fmtTime(data.generated_at);
+      const cwaStamp = fmtTime(data.typhoon_updated_at || data.jma_updated_at);
+      document.getElementById('mapDataTime').textContent = nonTyphoon
+        ? `核對 ${fmtTime(data.generated_at)}（CWA 末報 ${cwaStamp}）`
+        : `CWA ${cwaStamp}`;
+      document.getElementById('liveStatus').textContent = `資料彙整 ${fmtTime(data.generated_at)}・${nonTyphoon ? '目前無活動颱風' : `${storms.length} 個活動系統追蹤中`}`;
+      document.getElementById('mapHeadline').textContent = storms.length ? `目前 ${storms.length} 個活動熱帶系統` : '目前無活動颱風';
+      document.getElementById('mapSub').textContent = storms.map(x => `${x.name} ${x.intensity || x.class || ''}`).join('・') || '地圖仍顯示各縣市明日風雨風險（點選圓點看詳情）。';
+      document.getElementById('disclaimer').textContent = data.disclaimer || '官方停班停課以行政院人事行政總處及地方政府公告為準。';
+    }
+
+    function renderSources(data) {
+      const s = data.sources || {};
+      const links = [
+        ['CWA 即時颱風', s.cwa_live],
+        ['CWA 路徑', s.cwa_route],
+        ['人事行政總處', s.dgpa],
+        ['NCDR CAP', s.ncdr_closures],
+        ['Open-Meteo', s.open_meteo],
+        ['停班停課法規', s.dgpa_rules]
+      ].filter(x => x[1]);
+      document.getElementById('sourceLinks').innerHTML = links
+        .map(([name, url]) => `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(name)} ↗</a>`)
+        .join('');
+    }
+
+    function render(data) {
+      lastPayload = data;
+      renderHealth(data);
+      renderSummary(data);
+      renderMap(data);
+      renderStorms(data);
+      renderOfficial(data);
+      renderOutlook(data);
+      renderPredictions(data);
+      renderSources(data);
+    }
+
+    async function load() {
+      const btn = document.getElementById('refreshBtn');
+      btn.disabled = true;
+      btn.textContent = '更新中…';
+      try {
+        const res = await fetch(`${DATA_URL}?v=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        render(await res.json());
+      } catch (err) {
+        document.getElementById('liveStatus').textContent = '資料暫時讀取失敗，請稍後再試';
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '↻ 重新整理';
+      }
+    }
+
+    function toastUpdate() {
+      document.getElementById('updateToast')?.classList.add('show');
+    }
+
+    async function checkAppVersion() {
+      try {
+        const res = await fetch(`./typhoon-version.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const json = await res.json();
+        const version = json.version;
+        if (!version) return;
+        const prev = localStorage.getItem(VERSION_KEY);
+        if (!prev) {
+          localStorage.setItem(VERSION_KEY, version);
+          return;
+        }
+        if (prev !== version) {
+          localStorage.setItem(VERSION_KEY, version);
+          toastUpdate();
+          setTimeout(() => location.reload(), 650);
+        }
+      } catch {}
+    }
+
+    async function enablePwa() {
+      const chip = document.getElementById('pwaChip');
+      if (!('serviceWorker' in navigator)) {
+        chip.textContent = '此瀏覽器不支援 Service Worker';
+        return;
+      }
+      try {
+        const hadController = Boolean(navigator.serviceWorker.controller);
+        const reg = await navigator.serviceWorker.register('./typhoon-sw.js', {
+          scope: './typhoon.html',
+          updateViaCache: 'none'
+        });
+        chip.textContent = 'PWA 自動更新已啟用';
+        reg.update().catch(() => {});
+        setInterval(() => reg.update().catch(() => {}), 60000);
+        navigator.serviceWorker.addEventListener('controllerchange', () => {
+          if (!hadController || reloading) return;
+          reloading = true;
+          toastUpdate();
+          setTimeout(() => location.reload(), 500);
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            reg.update().catch(() => {});
+            checkAppVersion();
+          }
+        });
+        window.addEventListener('focus', checkAppVersion);
+        setInterval(checkAppVersion, 120000);
+        checkAppVersion();
+      } catch (err) {
+        chip.textContent = 'PWA 更新暫時無法啟用';
+        console.warn(err);
+      }
+    }
+
+    document.getElementById('countySearch').addEventListener('input', event => {
+      searchQuery = event.target.value;
+      if (lastPayload) renderOutlook(lastPayload);
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+        if (lastPayload) renderOutlook(lastPayload);
+      });
+    });
+
+    document.getElementById('togglePredictBtn').addEventListener('click', () => {
+      showAllPredictions = !showAllPredictions;
+      if (lastPayload) renderPredictions(lastPayload);
+    });
+
+    document.getElementById('refreshBtn').addEventListener('click', load);
+
+    initMap();
+    load();
+    enablePwa();
+    setInterval(load, 5 * 60 * 1000);
+    setInterval(() => {
+      if (lastPayload) document.getElementById('updatedAgo').textContent = relative(lastPayload.generated_at);
+    }, 60000);
+  </script>
 </body>
 </html>

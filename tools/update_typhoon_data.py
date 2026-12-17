@@ -13,6 +13,7 @@ import json
 import math
 import os
 import re
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -69,10 +70,26 @@ def iso(dt: datetime | None) -> str | None:
     return dt.isoformat(timespec="seconds") if dt else None
 
 
-def get(url: str, **kwargs: Any) -> requests.Response:
-    r = requests.get(url, headers=HEADERS, timeout=TIMEOUT, **kwargs)
-    r.raise_for_status()
-    return r
+def get(url: str, retries: int = 2, **kwargs: Any) -> requests.Response:
+    last_exc: Exception | None = None
+    for attempt in range(retries + 1):
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=TIMEOUT, **kwargs)
+            r.raise_for_status()
+            return r
+        except requests.RequestException as exc:
+            last_exc = exc
+            if attempt < retries:
+                time.sleep(1.5 * (attempt + 1))
+    assert last_exc is not None
+    raise last_exc
+
+
+def decode_response_text(r: requests.Response) -> str:
+    content_type = r.headers.get("content-type", "").lower()
+    if "charset=" not in content_type:
+        r.encoding = r.apparent_encoding or "utf-8"
+    return r.text
 
 
 def text_of(el: ET.Element | None) -> str:
@@ -273,7 +290,7 @@ def normalize_county(value: str) -> str:
 
 
 def fetch_dgpa() -> dict[str, Any]:
-    html = get(DGPA_URL).text
+    html = decode_response_text(get(DGPA_URL))
     soup = BeautifulSoup(html, "html.parser")
     text = soup.get_text("\n", strip=True)
     update_match = re.search(r"更新時間[:：]\s*([0-9/\- :]+)", text)
@@ -315,6 +332,22 @@ def typhoon_distance_for_date(county: dict[str, Any], typhoons: list[dict[str, A
     return min(distances) if distances else None
 
 
+def parse_open_meteo_daily(daily: dict[str, Any]) -> dict[str, Any]:
+    days: dict[str, Any] = {}
+    for i, day in enumerate(daily.get("time", []) or []):
+        def pick(key: str) -> float | None:
+            values = daily.get(key, []) or []
+            if i >= len(values) or values[i] is None:
+                return None
+            return float(values[i])
+        days[str(day)] = {
+            "precip_mm": pick("precipitation_sum"),
+            "wind_kmh": pick("wind_speed_10m_max"),
+            "gust_kmh": pick("wind_gusts_10m_max"),
+        }
+    return days
+
+
 def fetch_open_meteo(county: dict[str, Any]) -> dict[str, Any]:
     params = {
         "latitude": county["lat"], "longitude": county["lon"],
@@ -322,19 +355,34 @@ def fetch_open_meteo(county: dict[str, Any]) -> dict[str, Any]:
         "forecast_days": 3, "timezone": "Asia/Taipei",
     }
     daily = get(OPEN_METEO, params=params).json().get("daily", {})
-    days: dict[str, Any] = {}
-    for i, day in enumerate(daily.get("time", [])):
-        def pick(key: str) -> float | None:
-            values = daily.get(key, [])
-            if i >= len(values) or values[i] is None:
-                return None
-            return float(values[i])
-        days[day] = {
-            "precip_mm": pick("precipitation_sum"),
-            "wind_kmh": pick("wind_speed_10m_max"),
-            "gust_kmh": pick("wind_gusts_10m_max"),
-        }
-    return days
+    return parse_open_meteo_daily(daily)
+
+
+def fetch_open_meteo_batch(counties: list[dict[str, Any]]) -> tuple[dict[str, dict[str, Any]], list[str]]:
+    """Fetch daily forecast for all counties in a single Open-Meteo request."""
+    params = {
+        "latitude": ",".join(str(c["lat"]) for c in counties),
+        "longitude": ",".join(str(c["lon"]) for c in counties),
+        "daily": "precipitation_sum,wind_speed_10m_max,wind_gusts_10m_max",
+        "forecast_days": 3,
+        "timezone": "Asia/Taipei",
+    }
+    errors: list[str] = []
+    try:
+        payload = get(OPEN_METEO, params=params).json()
+    except Exception as exc:
+        return {}, [f"batch: {exc}"]
+
+    rows = payload if isinstance(payload, list) else [payload]
+    out: dict[str, dict[str, Any]] = {}
+    for i, county in enumerate(counties):
+        row = rows[i] if i < len(rows) else {}
+        parsed = parse_open_meteo_daily(row.get("daily", {}) if isinstance(row, dict) else {})
+        if parsed:
+            out[county["name"]] = parsed
+        else:
+            errors.append(f"{county['name']}: no daily weather")
+    return out, errors
 
 
 def risk_score(county: dict[str, Any], wx: dict[str, Any], distance_km: float | None) -> tuple[int, list[str]]:
@@ -389,21 +437,36 @@ def risk_level(score: int) -> str:
 
 
 def official_is_closed(status: str) -> bool:
-    normalized = status.replace(" ", "")
-    return "停止上班" in normalized or "停止上課" in normalized
+    s = re.sub(r"\s+", "", status or "")
+    if not s:
+        return False
+    cleaned = re.sub(r"尚未達停止上班(?:及上課|上課)?(?:標準)?", "", s)
+    cleaned = re.sub(r"未達停止上班(?:及上課|上課)?(?:標準)?", "", cleaned)
+    return (
+        "停止上班" in cleaned
+        or "停止上課" in cleaned
+        or "已達停止上班" in cleaned
+        or "已達停止上課" in cleaned
+    )
 
 
-def build() -> dict[str, Any]:
+def build(existing: dict[str, Any] | None = None) -> dict[str, Any]:
     generated = now_taipei()
     target_date = (generated.date() + timedelta(days=1)).isoformat()
     typhoon_error = None
     dgpa_error = None
-    weather_errors: list[str] = []
+    prev = existing if isinstance(existing, dict) else {}
+
+    cached_wx: dict[str, dict[str, Any]] = {}
+    if prev.get("target_date") == target_date:
+        for item in prev.get("predictions", []) or []:
+            if isinstance(item, dict) and item.get("county") and isinstance(item.get("weather"), dict) and item["weather"]:
+                cached_wx[str(item["county"])] = item["weather"]
 
     try:
         typhoons, jma_updated = fetch_typhoons()
     except Exception as exc:
-        typhoons, jma_updated = [], None
+        typhoons, jma_updated = prev.get("typhoons", []) or [], prev.get("jma_updated_at")
         typhoon_error = str(exc)
 
     try:
@@ -412,13 +475,19 @@ def build() -> dict[str, Any]:
         dgpa = {"fetch_ok": False, "updated_text": "", "no_notice": False, "rows": {}, "source_url": DGPA_URL}
         dgpa_error = str(exc)
 
+    batch_weather, weather_errors = fetch_open_meteo_batch(COUNTIES)
+    any_fresh_weather = False
     predictions = []
     for county in COUNTIES:
-        try:
-            wx = fetch_open_meteo(county).get(target_date, {})
-        except Exception as exc:
-            weather_errors.append(f"{county['name']}: {exc}")
-            wx = {}
+        wx = batch_weather.get(county["name"], {}).get(target_date, {})
+        if wx:
+            any_fresh_weather = True
+        else:
+            fallback = cached_wx.get(county["name"], {})
+            if fallback:
+                wx = fallback
+            elif not any(e.startswith("batch:") or e.startswith(f"{county['name']}:") for e in weather_errors):
+                weather_errors.append(f"{county['name']}: missing {target_date}")
         distance = typhoon_distance_for_date(county, typhoons, target_date)
         score, reasons = risk_score(county, wx, distance)
         status = dgpa.get("rows", {}).get(county["name"], "")
@@ -437,9 +506,10 @@ def build() -> dict[str, Any]:
 
     predictions.sort(key=lambda x: (-x["score"], x["county"]))
     official_rows = [{"county": c["name"], "status": dgpa.get("rows", {}).get(c["name"], "")} for c in COUNTIES]
-    return {
-        "schema": 1,
+    payload: dict[str, Any] = {
+        "schema": max(int(prev.get("schema", 1)), 5),
         "generated_at": iso(generated),
+        "weather_updated_at": iso(generated) if any_fresh_weather and not weather_errors else prev.get("weather_updated_at"),
         "target_date": target_date,
         "typhoons": typhoons,
         "jma_updated_at": jma_updated,
@@ -466,14 +536,27 @@ def build() -> dict[str, Any]:
         },
         "disclaimer": "官方停班停課以行政院人事行政總處及各地方政府公告為準；推估指數僅依公開風雨預報、法規參考門檻與颱風距離產生，不代表政府決策或統計機率。",
     }
+    if isinstance(prev.get("holiday_outlook"), dict):
+        payload["holiday_outlook"] = prev["holiday_outlook"]
+    if prev.get("typhoon_updated_at"):
+        payload["typhoon_updated_at"] = prev["typhoon_updated_at"]
+    if prev.get("typhoon_source"):
+        payload["typhoon_source"] = prev["typhoon_source"]
+    return payload
 
 
 def main() -> None:
-    payload = build()
     out = Path(os.environ.get("OUTPUT_PATH", "data/typhoon-dashboard.json"))
+    existing = None
+    if out.exists():
+        try:
+            existing = json.loads(out.read_text(encoding="utf-8"))
+        except Exception:
+            existing = None
+    payload = build(existing)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(f"Wrote {out} at {payload['generated_at']}")
+    print(f"Wrote {out} at {payload['generated_at']} (target={payload['target_date']}, wx_errors={payload['health']['weather_error_count']})")
 
 
 if __name__ == "__main__":

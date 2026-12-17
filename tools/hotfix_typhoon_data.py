@@ -237,7 +237,7 @@ def clean_status(value: str) -> str:
 
 def fetch_dgpa_resilient() -> dict[str, Any]:
     r = base.get(DGPA_LIVE_URL, params={"_": int(datetime.now().timestamp())})
-    soup = BeautifulSoup(r.text, "html.parser")
+    soup = BeautifulSoup(base.decode_response_text(r), "html.parser")
     plain = soup.get_text("\n", strip=True)
     m = re.search(
         r"更新時間[:：]\s*([0-9]{4}/[0-9]{2}/[0-9]{2}\s+[0-9]{2}:[0-9]{2}:[0-9]{2})",
@@ -290,14 +290,14 @@ def full_county_closed(status: str) -> bool:
     s = re.sub(r"\s+", "", status)
     if not s:
         return False
-    if "未達停止上班" in s or "照常上班" in s:
+    if "部分地區" in s or "部分學校" in s or "照常上班" in s or "照常上課" in s:
         return False
-    if "部分地區" in s or "部分學校" in s:
-        return False
+    cleaned = re.sub(r"(?:尚)?未達停止上班(?:及上課|上課)?(?:標準)?", "", s)
     return (
-        "停止上班及上課" in s
-        or "停止上班、停止上課" in s
-        or ("停止上班" in s and "停止上課" in s)
+        "停止上班及上課" in cleaned
+        or "停止上班、停止上課" in cleaned
+        or "已達停止上班及上課" in cleaned
+        or ("停止上班" in cleaned and "停止上課" in cleaned)
     )
 
 

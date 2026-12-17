@@ -1,5 +1,18 @@
-const CACHE = 'rain-guard-v6';
-const ASSETS = ['./', './index.html', './styles.css', './app.js', './precision.js', './manifest.webmanifest', './icons/rain-guard.svg'];
+'use strict';
+
+const CACHE_PREFIX = 'rain-guard-';
+const CACHE = `${CACHE_PREFIX}v7`;
+const ASSETS = [
+  './',
+  './index.html',
+  './styles.css',
+  './compass.css',
+  './app.js',
+  './precision.js',
+  './compass.js',
+  './manifest.webmanifest',
+  './icons/rain-guard.svg'
+];
 const DB_NAME = 'rain-guard-db';
 const DB_STORE = 'kv';
 const BG_TAG = 'rain-guard-check';
@@ -8,45 +21,103 @@ const BEARINGS = [0, 45, 90, 135, 180, 225, 270, 315];
 const WET_CONFIRM_SLOTS = 2;
 const DRY_CONFIRM_SLOTS = 3;
 
+function isTyphoonPath(pathname) {
+  return (
+    pathname.endsWith('/typhoon.html') ||
+    pathname.endsWith('/typhoon-sw.js') ||
+    pathname.endsWith('/typhoon.webmanifest') ||
+    pathname.endsWith('/typhoon-version.json') ||
+    pathname.includes('/icons/typhoon-') ||
+    pathname.includes('/data/')
+  );
+}
+
+function cleanCacheKey(url) {
+  return `${url.origin}${url.pathname}`;
+}
+
+async function networkFirst(request, cacheKey) {
+  try {
+    const fresh = await fetch(request, { cache: 'no-cache' });
+    if (fresh && fresh.ok && fresh.type === 'basic') {
+      const cache = await caches.open(CACHE);
+      cache.put(cacheKey, fresh.clone()).catch(() => {});
+    }
+    return fresh;
+  } catch (error) {
+    const cached = await caches.match(cacheKey, { ignoreSearch: true }) ||
+      await caches.match(request, { ignoreSearch: true });
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+async function cacheFirst(request, cacheKey) {
+  const cached = await caches.match(cacheKey, { ignoreSearch: true }) ||
+    await caches.match(request, { ignoreSearch: true });
+  if (cached) return cached;
+  const fresh = await fetch(request);
+  if (fresh && fresh.ok && fresh.type === 'basic') {
+    const cache = await caches.open(CACHE);
+    cache.put(cacheKey, fresh.clone()).catch(() => {});
+  }
+  return fresh;
+}
+
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
+  event.waitUntil(
+    caches.open(CACHE)
+      .then(cache => cache.addAll(ASSETS))
+      .catch(() => {})
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate', event => {
   event.waitUntil(Promise.all([
-    caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))),
+    caches.keys().then(keys => Promise.all(
+      keys
+        .filter(key => key.startsWith(CACHE_PREFIX) && key !== CACHE)
+        .map(key => caches.delete(key))
+    )),
     self.clients.claim()
   ]));
 });
 
 self.addEventListener('fetch', event => {
-  if (event.request.method !== 'GET' || event.request.url.includes('api.open-meteo.com')) return;
-  if (event.request.mode === 'navigate') {
+  const { request } = event;
+  if (request.method !== 'GET') return;
+
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (isTyphoonPath(url.pathname)) return;
+  if (url.pathname.endsWith('/sw.js') || url.pathname.endsWith('/sw-v2.js')) return;
+
+  if (request.mode === 'navigate') {
+    const isRainGuardNav = url.pathname.endsWith('/') || url.pathname.endsWith('/index.html');
+    if (!isRainGuardNav) return;
     event.respondWith(
-      fetch(event.request)
-        .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache => cache.put('./index.html', copy));
-          return response;
-        })
-        .catch(() => caches.match('./index.html'))
+      networkFirst(request, './index.html').catch(() => caches.match('./index.html'))
     );
     return;
   }
-  event.respondWith(
-    caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
-      const copy = response.clone();
-      caches.open(CACHE).then(cache => cache.put(event.request, copy));
-      return response;
-    }))
-  );
+
+  const key = cleanCacheKey(url);
+  if (url.pathname.endsWith('.svg') || url.pathname.endsWith('.png') || url.pathname.endsWith('.webp')) {
+    event.respondWith(cacheFirst(request, key));
+    return;
+  }
+
+  event.respondWith(networkFirst(request, key));
 });
 
 function openDB() {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, 1);
     request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains(DB_STORE)) request.result.createObjectStore(DB_STORE);
+      if (!request.result.objectStoreNames.contains(DB_STORE)) {
+        request.result.createObjectStore(DB_STORE);
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -135,7 +206,7 @@ function precipitationAt(series, index) {
 }
 
 function currentSlotIndex(series, now) {
-  let index = series.time.findIndex(time => time > now);
+  const index = series.time.findIndex(time => time > now);
   if (index < 0) return series.time.length - 1;
   return Math.max(0, index - 1);
 }
@@ -223,69 +294,74 @@ async function notifyOnce(key, title, body) {
 }
 
 async function backgroundRainCheck() {
-  const config = await dbGet('config');
-  if (!config || Date.now() - config.updatedAt > 24 * 60 * 60 * 1000) return;
+  try {
+    const config = await dbGet('config');
+    if (!config || Date.now() - config.updatedAt > 24 * 60 * 60 * 1000) return;
 
-  const samples = points(config);
-  const url = new URL('https://api.open-meteo.com/v1/forecast');
-  url.searchParams.set('latitude', samples.map(point => point.lat.toFixed(5)).join(','));
-  url.searchParams.set('longitude', samples.map(point => point.lon.toFixed(5)).join(','));
-  url.searchParams.set('minutely_15', 'precipitation');
-  url.searchParams.set('forecast_minutely_15', '24');
-  url.searchParams.set('past_minutely_15', '1');
-  url.searchParams.set('timeformat', 'unixtime');
-  url.searchParams.set('timezone', 'auto');
-  url.searchParams.set('cell_selection', 'nearest');
+    const samples = points(config);
+    const url = new URL('https://api.open-meteo.com/v1/forecast');
+    url.searchParams.set('latitude', samples.map(point => point.lat.toFixed(5)).join(','));
+    url.searchParams.set('longitude', samples.map(point => point.lon.toFixed(5)).join(','));
+    url.searchParams.set('minutely_15', 'precipitation');
+    url.searchParams.set('forecast_minutely_15', '24');
+    url.searchParams.set('past_minutely_15', '1');
+    url.searchParams.set('timeformat', 'unixtime');
+    url.searchParams.set('timezone', 'auto');
+    url.searchParams.set('cell_selection', 'nearest');
 
-  const response = await fetch(url);
-  if (!response.ok) return;
-  const raw = await response.json();
-  const sets = Array.isArray(raw) ? raw : [raw];
-  if (sets.length !== samples.length) return;
+    const response = await fetch(url);
+    if (!response.ok) return;
+    const raw = await response.json();
+    const sets = Array.isArray(raw) ? raw : [raw];
+    if (sets.length !== samples.length) return;
 
-  const now = Date.now() / 1000;
-  const all = sets.map((data, index) => analyze(data, samples[index], config.threshold, now));
-  const center = all[0];
+    await dbSet('lastBgCheckAt', Date.now());
+    const now = Date.now() / 1000;
+    const all = sets.map((data, index) => analyze(data, samples[index], config.threshold, now));
+    const center = all[0];
 
-  if (center.current) {
-    const dryIndex = findDryStart(center.series, center.currentIndex, config.threshold);
-    const stop = dryIndex >= 0 ? center.series.time[dryIndex] : null;
-    const stopMinutes = stop ? Math.max(0, Math.round((stop * 1000 - Date.now()) / 60000)) : null;
-    const key = `stop-${stop || 'unknown'}-${center.currentMm.toFixed(2)}`;
-    await notifyOnce(
-      key,
-      stop ? `預計 ${clock(stop)} 左右雨停` : '目前正在下雨',
-      stop
-        ? `目前約 ${center.currentMm.toFixed(2)} mm／15 分鐘；連續 45 分鐘低於乾燥門檻後判定雨停，約 ${stopMinutes} 分鐘。`
-        : `目前約 ${center.currentMm.toFixed(2)} mm／15 分鐘，暫無穩定雨停訊號。`
-    );
-    return;
-  }
+    if (center.current) {
+      const dryIndex = findDryStart(center.series, center.currentIndex, config.threshold);
+      const stop = dryIndex >= 0 ? center.series.time[dryIndex] : null;
+      const stopMinutes = stop ? Math.max(0, Math.round((stop * 1000 - Date.now()) / 60000)) : null;
+      const key = `stop-${stop ? Math.round(stop / 900) : 'unknown'}-${Math.round(center.currentMm * 10)}`;
+      await notifyOnce(
+        key,
+        stop ? `預計 ${clock(stop)} 左右雨停` : '目前正在下雨',
+        stop
+          ? `目前約 ${center.currentMm.toFixed(2)} mm／15 分鐘；連續 45 分鐘低於乾燥門檻後判定雨停，約 ${stopMinutes} 分鐘。`
+          : `目前約 ${center.currentMm.toFixed(2)} mm／15 分鐘，暫無穩定雨停訊號。`
+      );
+      return;
+    }
 
-  if (center.next) {
-    const trend = directionTrend(all, center.next);
-    const minutes = Math.max(0, Math.round((center.next * 1000 - Date.now()) / 60000));
+    if (center.next) {
+      const trend = directionTrend(all, center.next);
+      const minutes = Math.max(0, Math.round((center.next * 1000 - Date.now()) / 60000));
+      if (minutes > config.lead) return;
+      const direction = trend?.direction || '未明';
+      const key = `arrival-${Math.round(center.next / 900)}-${direction}`;
+      await notifyOnce(
+        key,
+        minutes ? `約 ${minutes} 分鐘後可能下雨` : '目前可能開始下雨',
+        `${direction === '未明' ? '' : `${direction}方向，`}中心點預估 ${center.mm.toFixed(2)} mm／15 分鐘（背景使用最後已知位置）。`
+      );
+      return;
+    }
+
+    const trend = directionTrend(all, null);
+    if (!trend) return;
+    const minutes = Math.max(0, Math.round((trend.projected * 1000 - Date.now()) / 60000));
     if (minutes > config.lead) return;
-    const direction = trend?.direction || '未明';
-    const key = `arrival-${Math.round(center.next / 900)}-${direction}`;
+    const key = `projected-${Math.round(trend.projected / 900)}-${trend.direction}`;
     await notifyOnce(
       key,
-      minutes ? `約 ${minutes} 分鐘後可能下雨` : '目前可能開始下雨',
-      `${direction === '未明' ? '' : `${direction}方向，`}中心點預估 ${center.mm.toFixed(2)} mm／15 分鐘（背景使用最後已知位置）。`
+      `雨勢可能由${trend.direction}接近`,
+      '外圈到內圈出現合理時序，但中心格點尚未確認降雨；此為低信心提前提示。'
     );
-    return;
+  } catch (error) {
+    console.warn('backgroundRainCheck failed:', error);
   }
-
-  const trend = directionTrend(all, null);
-  if (!trend) return;
-  const minutes = Math.max(0, Math.round((trend.projected * 1000 - Date.now()) / 60000));
-  if (minutes > config.lead) return;
-  const key = `projected-${Math.round(trend.projected / 900)}-${trend.direction}`;
-  await notifyOnce(
-    key,
-    `雨勢可能由${trend.direction}接近`,
-    '外圈到內圈出現合理時序，但中心格點尚未確認降雨；此為低信心提前提示。'
-  );
 }
 
 self.addEventListener('periodicsync', event => {
@@ -324,4 +400,8 @@ self.addEventListener('notificationclick', event => {
     }
     return clients.openWindow(url);
   }));
+});
+
+self.addEventListener('message', event => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting();
 });

@@ -39,10 +39,7 @@ def status_matches_date(status: str, date_iso: str) -> bool:
 
 
 def official_is_closed(status: str) -> bool:
-    s = re.sub(r"\s+", "", status or "")
-    if not s or "未達停止上班" in s or "照常上班" in s:
-        return False
-    return "停止上班" in s or "停止上課" in s or "已達停止上班" in s or "已達停止上課" in s
+    return base.official_is_closed(status)
 
 
 def distance_for_date(county: dict[str, Any], typhoons: list[dict[str, Any]], date_iso: str) -> float | None:
@@ -130,13 +127,27 @@ def build() -> None:
         if isinstance(row, dict)
     }
 
-    weather_by_county, weather_errors = fetch_weather_batch()
+    prev_weather: dict[tuple[str, str], dict[str, Any]] = {}
+    for prev_day in (data.get("holiday_outlook") or {}).get("days", []) or []:
+        d_iso = str(prev_day.get("date") or "")
+        for item in prev_day.get("counties", []) or []:
+            c_name = str(item.get("county") or "")
+            c_wx = item.get("weather")
+            if d_iso and c_name and isinstance(c_wx, dict) and c_wx:
+                prev_weather[(d_iso, c_name)] = c_wx
+
+    weather_by_county, weather_errors = base.fetch_open_meteo_batch(base.COUNTIES)
+    any_fresh = False
 
     days = []
     for day_offset, date_iso in enumerate(dates, start=1):
         counties = []
         for county in base.COUNTIES:
             wx = weather_by_county.get(county["name"], {}).get(date_iso, {})
+            if wx:
+                any_fresh = True
+            else:
+                wx = prev_weather.get((date_iso, county["name"]), {})
             distance = distance_for_date(county, typhoons, date_iso)
             score, reasons = base.risk_score(county, wx, distance)
             status = status_map.get(county["name"], "")
@@ -160,9 +171,11 @@ def build() -> None:
         counties.sort(key=lambda x: (-int(x["official"]), -x["likelihood_pct"], x["county"]))
         days.append({"date": date_iso, "day_offset": day_offset, "counties": counties})
 
+    prev_updated = (data.get("holiday_outlook") or {}).get("updated_at")
     data["holiday_outlook"] = {
         "model": "heuristic-v1",
-        "updated_at": base.now_taipei().isoformat(timespec="seconds"),
+        "updated_at": base.now_taipei().isoformat(timespec="seconds") if any_fresh and not weather_errors else (prev_updated or base.now_taipei().isoformat(timespec="seconds")),
+        "non_typhoon": len(typhoons) == 0,
         "days": days,
         "note": "模型估計可能性由公開風雨預報、停班停課參考門檻與官方颱風預測中心距離轉換而成，並非經歷史樣本校準的統計機率。",
     }
