@@ -1,13 +1,13 @@
 {
   "schema": 6,
-  "generated_at": "2026-12-17T10:10:32+08:00",
-  "weather_updated_at": "2026-12-17T10:07:08+08:00",
+  "generated_at": "2026-12-17T10:38:26+08:00",
+  "weather_updated_at": "2026-12-17T10:38:16+08:00",
   "target_date": "2026-12-18",
   "typhoons": [],
   "jma_updated_at": "2026-11-11T14:57:20+08:00",
   "official_closures": {
     "fetch_ok": true,
-    "updated_text": "2026/12/17 10:08:15",
+    "updated_text": "2026/12/17 10:35:33",
     "no_notice": true,
     "rows": [
       {
@@ -934,7 +934,7 @@
       "ICON",
       "GFS"
     ],
-    "updated_at": "2026-12-17T10:07:11+08:00",
+    "updated_at": "2026-12-17T10:38:20+08:00",
     "non_typhoon": true,
     "days": [
       {
@@ -2803,7 +2803,7 @@
       }
     ],
     "note": "模型估計可能性採 4 模式加權系集（JMA-MSM／ECMWF／ICON／GFS）與逐小時內插颱風路徑距離，套用原本停班停課參考門檻公式產生，並非經歷史樣本校準的統計機率。",
-    "rescored_at": "2026-12-17T10:10:32+08:00"
+    "rescored_at": "2026-12-17T10:38:26+08:00"
   },
   "typhoon_updated_at": "2026-11-11T14:57:20+08:00",
   "typhoon_source": "中央氣象署 W-C0034-005",
@@ -2814,6 +2814,12 @@
         "phenomena": "大雨",
         "significance": "特報",
         "end_time": "2026-12-17T12:00:00+08:00"
+      },
+      {
+        "label": "陸上強風特報",
+        "phenomena": "陸上強風",
+        "significance": "特報",
+        "end_time": "2026-12-18T23:00:00+08:00"
       }
     ],
     "新北市": [
@@ -2822,6 +2828,12 @@
         "phenomena": "大雨",
         "significance": "特報",
         "end_time": "2026-12-17T12:00:00+08:00"
+      },
+      {
+        "label": "陸上強風特報",
+        "phenomena": "陸上強風",
+        "significance": "特報",
+        "end_time": "2026-12-18T23:00:00+08:00"
       }
     ],
     "桃園市": [
@@ -2829,7 +2841,15 @@
         "label": "陸上強風特報",
         "phenomena": "陸上強風",
         "significance": "特報",
-        "end_time": "2026-12-17T23:00:00+08:00"
+        "end_time": "2026-12-18T23:00:00+08:00"
+      }
+    ],
+    "新竹縣": [
+      {
+        "label": "陸上強風特報",
+        "phenomena": "陸上強風",
+        "significance": "特報",
+        "end_time": "2026-12-18T23:00:00+08:00"
       }
     ],
     "苗栗縣": [
@@ -2837,7 +2857,7 @@
         "label": "陸上強風特報",
         "phenomena": "陸上強風",
         "significance": "特報",
-        "end_time": "2026-12-17T23:00:00+08:00"
+        "end_time": "2026-12-18T23:00:00+08:00"
       }
     ],
     "臺中市": [
@@ -2845,7 +2865,7 @@
         "label": "陸上強風特報",
         "phenomena": "陸上強風",
         "significance": "特報",
-        "end_time": "2026-12-17T23:00:00+08:00"
+        "end_time": "2026-12-18T23:00:00+08:00"
       }
     ],
     "彰化縣": [
@@ -2853,7 +2873,31 @@
         "label": "陸上強風特報",
         "phenomena": "陸上強風",
         "significance": "特報",
-        "end_time": "2026-12-17T23:00:00+08:00"
+        "end_time": "2026-12-18T23:00:00+08:00"
+      }
+    ],
+    "雲林縣": [
+      {
+        "label": "陸上強風特報",
+        "phenomena": "陸上強風",
+        "significance": "特報",
+        "end_time": "2026-12-18T23:00:00+08:00"
+      }
+    ],
+    "嘉義縣": [
+      {
+        "label": "陸上強風特報",
+        "phenomena": "陸上強風",
+        "significance": "特報",
+        "end_time": "2026-12-18T23:00:00+08:00"
+      }
+    ],
+    "臺南市": [
+      {
+        "label": "陸上強風特報",
+        "phenomena": "陸上強風",
+        "significance": "特報",
+        "end_time": "2026-12-18T23:00:00+08:00"
       }
     ],
     "屏東縣": [
@@ -2861,7 +2905,15 @@
         "label": "陸上強風特報",
         "phenomena": "陸上強風",
         "significance": "特報",
-        "end_time": "2026-12-17T23:00:00+08:00"
+        "end_time": "2026-12-18T23:00:00+08:00"
+      }
+    ],
+    "臺東縣": [
+      {
+        "label": "陸上強風特報",
+        "phenomena": "陸上強風",
+        "significance": "特報",
+        "end_time": "2026-12-18T23:00:00+08:00"
       }
     ],
     "澎湖縣": [
@@ -2869,7 +2921,7 @@
         "label": "陸上強風特報",
         "phenomena": "陸上強風",
         "significance": "特報",
-        "end_time": "2026-12-17T23:00:00+08:00"
+        "end_time": "2026-12-18T23:00:00+08:00"
       }
     ],
     "連江縣": [
@@ -2877,256 +2929,256 @@
         "label": "陸上強風特報",
         "phenomena": "陸上強風",
         "significance": "特報",
-        "end_time": "2026-12-17T23:00:00+08:00"
+        "end_time": "2026-12-18T23:00:00+08:00"
       }
     ]
   },
-  "hazards_updated_at": "2026-12-17T04:57:27+08:00",
+  "hazards_updated_at": "2026-12-17T10:28:46+08:00",
   "observations": {
     "臺中市": {
-      "wind_station": "國三S175K",
-      "wind_kmh": 21.6,
-      "gust_kmh": 31.0,
-      "temp_c": 19.8,
-      "obs_time": "2026-12-17T09:50:00+08:00",
-      "rain_station": "大雪山埡口",
-      "rain_1h_mm": 3.0,
-      "rain_24h_mm": 5.0,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "wind_station": "摩天嶺",
+      "wind_kmh": 19.8,
+      "gust_kmh": 30.6,
+      "temp_c": 14.8,
+      "obs_time": "2026-12-17T10:20:00+08:00",
+      "rain_station": "稍來",
+      "rain_1h_mm": 5.5,
+      "rain_24h_mm": 7.5,
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "臺南市": {
-      "wind_station": "水試所海水繁養殖中心",
-      "wind_kmh": 25.2,
-      "gust_kmh": 40.0,
-      "temp_c": 23.2,
-      "obs_time": "2026-12-17T09:50:00+08:00",
+      "wind_station": "西濱N304K",
+      "wind_kmh": 24.5,
+      "gust_kmh": 32.8,
+      "temp_c": 22.9,
+      "obs_time": "2026-12-17T10:20:00+08:00",
       "rain_station": "善化",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "桃園市": {
       "wind_station": "國一高架N063K",
-      "wind_kmh": 32.0,
-      "gust_kmh": 54.4,
-      "temp_c": 20.0,
-      "obs_time": "2026-12-17T09:50:00+08:00",
-      "rain_station": "四稜",
+      "wind_kmh": 34.2,
+      "gust_kmh": 57.6,
+      "temp_c": 20.3,
+      "obs_time": "2026-12-17T10:20:00+08:00",
+      "rain_station": "桃園",
       "rain_1h_mm": 0.5,
-      "rain_24h_mm": 0.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_24h_mm": 1.0,
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "臺東縣": {
       "wind_station": "蘭嶼",
-      "wind_kmh": 26.6,
-      "gust_kmh": 60.1,
-      "temp_c": 20.3,
-      "obs_time": "2026-12-17T09:50:00+08:00",
-      "rain_station": "蘭嶼高中",
-      "rain_1h_mm": 3.0,
-      "rain_24h_mm": 3.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "wind_kmh": 29.2,
+      "gust_kmh": 53.6,
+      "temp_c": 20.2,
+      "obs_time": "2026-12-17T10:20:00+08:00",
+      "rain_station": "牛頭山",
+      "rain_1h_mm": 4.0,
+      "rain_24h_mm": 5.0,
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "新北市": {
-      "wind_station": "國三S010K",
-      "wind_kmh": 15.1,
-      "gust_kmh": 36.4,
-      "temp_c": 20.1,
-      "obs_time": "2026-12-17T09:50:00+08:00",
-      "rain_station": "柑林國小",
-      "rain_1h_mm": 5.0,
-      "rain_24h_mm": 20.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "wind_station": "國三S054K",
+      "wind_kmh": 14.4,
+      "gust_kmh": 32.0,
+      "temp_c": 21.1,
+      "obs_time": "2026-12-17T10:20:00+08:00",
+      "rain_station": "九芎根",
+      "rain_1h_mm": 2.0,
+      "rain_24h_mm": 2.5,
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "彰化縣": {
-      "wind_station": "西濱S173K",
-      "wind_kmh": 27.7,
-      "gust_kmh": 40.0,
-      "temp_c": 21.0,
-      "obs_time": "2026-12-17T09:50:00+08:00",
+      "wind_station": "西濱N210K",
+      "wind_kmh": 24.5,
+      "gust_kmh": 32.4,
+      "temp_c": 19.5,
+      "obs_time": "2026-12-17T10:20:00+08:00",
       "rain_station": "二林",
-      "rain_1h_mm": 8.0,
-      "rain_24h_mm": 8.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_1h_mm": 7.0,
+      "rain_24h_mm": 9.5,
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "花蓮縣": {
       "wind_station": "六十石",
-      "wind_kmh": 12.6,
-      "gust_kmh": 18.7,
-      "temp_c": 16.4,
-      "obs_time": "2026-12-17T09:50:00+08:00",
+      "wind_kmh": 14.4,
+      "gust_kmh": 20.9,
+      "temp_c": 15.4,
+      "obs_time": "2026-12-17T10:20:00+08:00",
       "rain_station": "虎頭山",
-      "rain_1h_mm": 1.0,
+      "rain_1h_mm": 0.5,
       "rain_24h_mm": 6.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "苗栗縣": {
       "wind_station": "西濱S129K",
-      "wind_kmh": 21.6,
-      "gust_kmh": 32.0,
+      "wind_kmh": 21.2,
+      "gust_kmh": 31.7,
       "temp_c": 21.8,
-      "obs_time": "2026-12-17T09:50:00+08:00",
-      "rain_station": "白布帆",
-      "rain_1h_mm": 1.0,
-      "rain_24h_mm": 1.0,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "obs_time": "2026-12-17T10:20:00+08:00",
+      "rain_station": "松安",
+      "rain_1h_mm": 2.0,
+      "rain_24h_mm": 2.0,
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "高雄市": {
       "wind_station": "東沙島",
-      "wind_kmh": 24.8,
-      "gust_kmh": 39.6,
-      "temp_c": 24.2,
-      "obs_time": "2026-12-17T09:50:00+08:00",
+      "wind_kmh": 25.9,
+      "gust_kmh": 40.7,
+      "temp_c": 24.4,
+      "obs_time": "2026-12-17T10:20:00+08:00",
       "rain_station": "高雄",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "南投縣": {
       "wind_station": "蓮華池",
-      "wind_kmh": 1.1,
-      "gust_kmh": 18.0,
-      "temp_c": 19.5,
-      "obs_time": "2026-12-17T09:50:00+08:00",
-      "rain_station": "翠華",
-      "rain_1h_mm": 1.0,
+      "wind_kmh": 1.4,
+      "gust_kmh": 21.2,
+      "temp_c": 19.8,
+      "obs_time": "2026-12-17T10:20:00+08:00",
+      "rain_station": "國三S217K",
+      "rain_1h_mm": 2.0,
       "rain_24h_mm": 2.0,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "基隆市": {
       "wind_station": "彭佳嶼",
-      "wind_kmh": 35.6,
-      "gust_kmh": 49.3,
-      "temp_c": 20.1,
-      "obs_time": "2026-12-17T09:50:00+08:00",
-      "rain_station": "五堵",
-      "rain_1h_mm": 1.0,
-      "rain_24h_mm": 66.0,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "wind_kmh": 27.7,
+      "gust_kmh": 43.9,
+      "temp_c": 19.7,
+      "obs_time": "2026-12-17T10:20:00+08:00",
+      "rain_station": "暖暖",
+      "rain_1h_mm": 0.0,
+      "rain_24h_mm": 72.5,
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "嘉義縣": {
-      "wind_station": "嘉義分場",
-      "wind_kmh": 23.0,
-      "gust_kmh": 32.8,
-      "temp_c": 23.4,
-      "obs_time": "2026-12-17T09:50:00+08:00",
+      "wind_station": "西濱S267K",
+      "wind_kmh": 22.0,
+      "gust_kmh": 31.7,
+      "temp_c": 22.9,
+      "obs_time": "2026-12-17T10:20:00+08:00",
       "rain_station": "東石",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "金門縣": {
       "wind_station": "金門",
-      "wind_kmh": 16.2,
-      "gust_kmh": 29.5,
-      "temp_c": 19.5,
-      "obs_time": "2026-12-17T09:50:00+08:00",
+      "wind_kmh": 17.3,
+      "gust_kmh": 34.9,
+      "temp_c": 20.2,
+      "obs_time": "2026-12-17T10:20:00+08:00",
       "rain_station": "烏坵",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 2.0,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "嘉義市": {
       "wind_station": "嘉義",
       "wind_kmh": 13.3,
-      "gust_kmh": 19.4,
-      "temp_c": 23.6,
-      "obs_time": "2026-12-17T09:50:00+08:00",
+      "gust_kmh": 20.2,
+      "temp_c": 24.1,
+      "obs_time": "2026-12-17T10:20:00+08:00",
       "rain_station": "嘉義",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "連江縣": {
       "wind_station": "東引",
-      "wind_kmh": 37.4,
-      "gust_kmh": 61.9,
-      "temp_c": 13.6,
-      "obs_time": "2026-12-17T09:50:00+08:00",
+      "wind_kmh": 33.1,
+      "gust_kmh": 52.2,
+      "temp_c": 13.5,
+      "obs_time": "2026-12-17T10:20:00+08:00",
       "rain_station": "東引",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 1.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "澎湖縣": {
       "wind_station": "吉貝",
-      "wind_kmh": 36.4,
-      "gust_kmh": 52.6,
-      "temp_c": 22.9,
-      "obs_time": "2026-12-17T09:50:00+08:00",
-      "rain_station": "七美",
-      "rain_1h_mm": 6.5,
-      "rain_24h_mm": 10.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "wind_kmh": 36.0,
+      "gust_kmh": 54.4,
+      "temp_c": 23.1,
+      "obs_time": "2026-12-17T10:20:00+08:00",
+      "rain_station": "望安",
+      "rain_1h_mm": 6.0,
+      "rain_24h_mm": 9.0,
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "臺北市": {
-      "wind_station": "文化大學",
-      "wind_kmh": 288.4,
-      "gust_kmh": 55.1,
-      "temp_c": 18.1,
-      "obs_time": "2026-12-17T09:50:00+08:00",
-      "rain_station": "擎天崗",
+      "wind_station": "陽明山",
+      "wind_kmh": 23.0,
+      "gust_kmh": 45.7,
+      "temp_c": 16.6,
+      "obs_time": "2026-12-17T10:20:00+08:00",
+      "rain_station": "貓空",
       "rain_1h_mm": 0.5,
-      "rain_24h_mm": 42.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_24h_mm": 0.5,
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "屏東縣": {
-      "wind_station": "恆春工作站",
-      "wind_kmh": 43.2,
-      "gust_kmh": 66.2,
-      "temp_c": 25.9,
-      "obs_time": "2026-12-17T09:50:00+08:00",
+      "wind_station": "恆春畜試",
+      "wind_kmh": 24.5,
+      "gust_kmh": 60.1,
+      "temp_c": 25.1,
+      "obs_time": "2026-12-17T10:20:00+08:00",
       "rain_station": "大漢山",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "新竹市": {
       "wind_station": "國一N094K",
-      "wind_kmh": 16.2,
-      "gust_kmh": 37.8,
-      "temp_c": 21.2,
-      "obs_time": "2026-12-17T09:50:00+08:00",
+      "wind_kmh": 15.8,
+      "gust_kmh": 30.2,
+      "temp_c": 21.5,
+      "obs_time": "2026-12-17T10:20:00+08:00",
       "rain_station": "新竹市東區",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "雲林縣": {
-      "wind_station": "西濱S241K",
-      "wind_kmh": 25.2,
+      "wind_station": "海口故事園區",
+      "wind_kmh": 27.4,
       "gust_kmh": 38.9,
-      "temp_c": 20.9,
-      "obs_time": "2026-12-17T09:50:00+08:00",
+      "temp_c": 21.8,
+      "obs_time": "2026-12-17T10:20:00+08:00",
       "rain_station": "麥寮",
-      "rain_1h_mm": 5.0,
+      "rain_1h_mm": 0.5,
       "rain_24h_mm": 12.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "宜蘭縣": {
-      "wind_station": "國五S047K",
-      "wind_kmh": 11.5,
-      "gust_kmh": 17.6,
-      "temp_c": 18.0,
-      "obs_time": "2026-12-17T09:50:00+08:00",
+      "wind_station": "國五S041K",
+      "wind_kmh": 21.2,
+      "gust_kmh": 28.4,
+      "temp_c": 18.5,
+      "obs_time": "2026-12-17T10:20:00+08:00",
       "rain_station": "畜試東區分所",
-      "rain_1h_mm": 6.0,
-      "rain_24h_mm": 8.0,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "rain_1h_mm": 7.0,
+      "rain_24h_mm": 11.0,
+      "rain_time": "2026-12-17T10:30:00+08:00"
     },
     "新竹縣": {
-      "wind_station": "國一S088K",
-      "wind_kmh": 19.1,
-      "gust_kmh": 44.6,
-      "temp_c": 21.5,
-      "obs_time": "2026-12-17T09:50:00+08:00",
-      "rain_station": "西丘斯山",
-      "rain_1h_mm": 0.5,
-      "rain_24h_mm": 0.5,
-      "rain_time": "2026-12-17T10:00:00+08:00"
+      "wind_station": "國一N077K",
+      "wind_kmh": 24.8,
+      "gust_kmh": 46.8,
+      "temp_c": 20.8,
+      "obs_time": "2026-12-17T10:20:00+08:00",
+      "rain_station": "雪霸",
+      "rain_1h_mm": 1.0,
+      "rain_24h_mm": 1.0,
+      "rain_time": "2026-12-17T10:30:00+08:00"
     }
   },
-  "observations_updated_at": "2026-12-17T10:10:26+08:00",
+  "observations_updated_at": "2026-12-17T10:38:22+08:00",
   "freshness_policy": {
     "typhoon_and_closure_refresh_minutes": 5,
     "county_weather_refresh_minutes": 30,
