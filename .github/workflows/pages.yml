@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p _site/icons _site/data
           cp index.html typhoon.html styles.css compass.css app.js cwa-live.js precision.js compass.js manifest.webmanifest typhoon.webmanifest sw.js sw-v2.js typhoon-sw.js typhoon-version.json .nojekyll _site/
-          cp icons/rain-guard.svg icons/typhoon-eye.svg _site/icons/
+          cp icons/*.svg icons/*.png _site/icons/
           cp data/typhoon-dashboard.json data/cwa-live.json data/ncdr-live.json _site/data/
 
       - name: Configure GitHub Pages

@@ -7,6 +7,9 @@ const DB_NAME = 'rain-guard-db';
 const DB_STORE = 'kv';
 const BG_TAG = 'rain-guard-check';
 const DRY_CONFIRM_SLOTS = 2;
+const REFRESH_MS = 5 * 60 * 1000;
+const STALE_MS = 2 * 60 * 1000;
+const LAST_KNOWN_MAX_AGE = 12 * 60 * 60 * 1000;
 
 const TAIWAN_CITIES = [
   { name: '基隆市', lat: 25.1283, lon: 121.7419 },
@@ -58,7 +61,9 @@ const state = {
   threshold: +(localStorage.rainGuardThreshold || 0.1),
   lead: +(localStorage.rainGuardLead || 60),
   autoLocate: localStorage.rainGuardAutoLocate !== '0',
-  manualLocation: loadSavedManualCity()
+  manualLocation: loadSavedManualCity(),
+  lastSuccessAt: 0,
+  inFlight: false
 };
 
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -114,6 +119,20 @@ function setMetricLabels({ arrival = '預估抵達', direction = '接近方向',
   $('directionLabel').textContent = direction;
   $('rainLabel').textContent = rain;
   $('probLabel').textContent = probability;
+}
+
+function notificationsGranted() {
+  return 'Notification' in window && Notification.permission === 'granted';
+}
+
+// Auto-refresh every 5 minutes. Hidden pages only refresh when notifications are on
+// (desktop background tabs still need foreground alerts); iOS suspends hidden PWAs anyway.
+function scheduleRefresh() {
+  clearInterval(state.timer);
+  state.timer = setInterval(() => {
+    if (document.hidden && !notificationsGranted()) return;
+    forecast(true);
+  }, REFRESH_MS);
 }
 
 function openDB() {
@@ -407,7 +426,7 @@ function buildAlertKey(status) {
 }
 
 async function alertWeather(status) {
-  if (!status || !('Notification' in window) || Notification.permission !== 'granted') return;
+  if (!status || state.pos?.cached || !notificationsGranted()) return;
 
   let title;
   let body;
@@ -512,8 +531,7 @@ async function selectManualCity(city) {
   setLocationChip(`手動：${city.name}`, true);
   setState('locationState', `手動：${city.name}`, 'on');
   updateCityPickerUI();
-  clearInterval(state.timer);
-  state.timer = setInterval(() => forecast(true), 300000);
+  scheduleRefresh();
   await saveBackgroundConfig();
   forecast();
 }
@@ -581,6 +599,9 @@ function positionError(error) {
     3: '取得位置逾時，請再試一次或選擇上方城市。'
   };
   message(messages[error.code] || '取得位置失敗。', true);
+  if (state.pos?.cached) {
+    setLocationChip('上次位置・GPS 未更新', false);
+  }
   if (!state.pos) {
     $('headline').textContent = '請選擇觀測地點';
     $('sub').textContent = '無法自動取得 GPS 位置，直接點選下方常用城市即可開始 17 點降雨偵測。';
@@ -601,8 +622,7 @@ function start(automatic = false) {
     maximumAge: 60000,
     timeout: 20000
   });
-  clearInterval(state.timer);
-  state.timer = setInterval(() => forecast(true), 300000);
+  scheduleRefresh();
   $('start').textContent = '重新定位';
 }
 
@@ -720,7 +740,10 @@ function sync() {
     });
     $(id).addEventListener('change', async () => {
       await saveBackgroundConfig();
-      if (state.pos) forecast();
+      if (!state.pos) return;
+      // Only a radius change moves the 17 sample points; threshold/lead re-use the last data.
+      if (key === 'radius' || typeof window.reevaluateForecast !== 'function') forecast();
+      else window.reevaluateForecast();
     });
   });
 
@@ -743,7 +766,10 @@ $('testNotify').onclick = testNotification;
 
 document.addEventListener('visibilitychange', async () => {
   if (document.visibilityState === 'visible') {
-    if (state.pos) forecast(true);
+    if (state.pos) {
+      const stale = !state.lastSuccessAt || Date.now() - state.lastSuccessAt > STALE_MS;
+      if (stale && !state.inFlight) forecast(true);
+    }
     else if (state.autoLocate && !state.manualLocation && state.watch === null) start(true);
   } else {
     try {
@@ -775,9 +801,39 @@ function initRadarToggle() {
   });
 }
 
+function initRadarVisibility() {
+  const radar = document.querySelector('.radar');
+  if (!radar || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(entries => {
+    entries.forEach(entry => radar.classList.toggle('offscreen', !entry.isIntersecting));
+  }).observe(radar);
+}
+
+// Show a forecast for the last GPS fix right away while a fresh fix is acquired.
+async function restoreLastKnownPosition() {
+  const cfg = await dbGet('config');
+  if (!cfg || cfg.label || !Number.isFinite(cfg.latitude) || !Number.isFinite(cfg.longitude)) return false;
+  const fixedAt = cfg.fixedAt || cfg.updatedAt || 0;
+  const age = Date.now() - fixedAt;
+  if (!(age >= 0 && age < LAST_KNOWN_MAX_AGE) || state.pos) return false;
+  state.pos = {
+    latitude: cfg.latitude,
+    longitude: cfg.longitude,
+    accuracy: Math.round(cfg.accuracy || 100),
+    manual: false,
+    cached: true,
+    timestamp: fixedAt
+  };
+  setLocationChip('上次位置・GPS 更新中', false);
+  updateCityPickerUI();
+  forecast(true);
+  return true;
+}
+
 async function boot() {
   initCityPicker();
   initRadarToggle();
+  initRadarVisibility();
   sync();
   const savedKey = await dbGet('lastAlert');
   if (savedKey) state.lastAlert = savedKey;
@@ -788,7 +844,7 @@ async function boot() {
         scope: './',
         updateViaCache: 'none'
       });
-      reg.update().catch(() => {});
+      reg?.update?.().catch(() => {});
       state.sw = await navigator.serviceWorker.ready;
     } catch (error) {
       console.warn(error);
@@ -808,14 +864,14 @@ async function boot() {
     setLocationChip(`手動：${saved.label}`, true);
     setState('locationState', `手動：${saved.label}`, 'on');
     updateCityPickerUI();
-    clearInterval(state.timer);
-    state.timer = setInterval(() => forecast(true), 300000);
+    scheduleRefresh();
     forecast();
     return;
   }
 
   if (state.autoLocate) {
-    setTimeout(() => start(true), 180);
+    await restoreLastKnownPosition();
+    setTimeout(() => start(true), 120);
   } else {
     $('headline').textContent = '自動定位已關閉';
     $('sub').textContent = '按「重新定位」或直接點選下方常用城市開始偵測。';

@@ -255,7 +255,12 @@
 
   analyze = function precisionAnalyze(data, meta) {
     const series = data?.minutely_15;
-    if (!series?.time?.length) return { ...meta, current: false, next: null, stop: null, data };
+    if (!series?.time?.length) {
+      return {
+        ...meta, current: false, currentIndex: -1, currentMm: 0, nextIndex: -1, next: null, minutes: null, mm: 0,
+        stop: null, stopMinutes: null, probability: null, gridOffsetKm: null, radarDbz: 0, radarMm15: 0, data
+      };
+    }
     const now = Date.now() / 1000;
     const currentIndex = slotIndex(series, now);
     const currentMm = mmAt(series, currentIndex);
@@ -514,12 +519,14 @@
   });
 
   saveBackgroundConfig = async function precisionSaveConfig() {
-    if (!state.pos) return;
+    // A restored last-known position is not a new fix: don't refresh its age.
+    if (!state.pos || state.pos.cached) return;
     await dbSet('config', {
       latitude: state.pos.latitude,
       longitude: state.pos.longitude,
       accuracy: state.pos.accuracy || null,
       label: state.pos.label || '',
+      fixedAt: state.pos.manual ? null : (state.pos.timestamp || Date.now()),
       radius: state.radius,
       threshold: state.threshold,
       lead: state.lead,
@@ -533,8 +540,38 @@
     const region = !state.pos.manual && countyName ? `${countyName}・` : '';
     if (state.pos.manual) {
       $('position').textContent = `${state.pos.label}（${state.pos.latitude.toFixed(4)}, ${state.pos.longitude.toFixed(4)}・手動座標${grid}）`;
+    } else if (state.pos.cached) {
+      const mins = Math.max(0, Math.round((Date.now() - state.pos.timestamp) / 60000));
+      const age = mins < 60 ? `${mins} 分鐘前` : `${Math.round(mins / 60)} 小時前`;
+      $('position').textContent = `${region}上次 GPS 位置（${age}）${state.pos.latitude.toFixed(4)}, ${state.pos.longitude.toFixed(4)}・正在重新定位${grid}`;
     } else {
       $('position').textContent = `${region}${state.pos.latitude.toFixed(4)}, ${state.pos.longitude.toFixed(4)}（定位精度約 ${state.pos.accuracy} m${grid}）`;
+    }
+  }
+
+  // fetch + JSON with its own timeout; a parent abort (newer request) propagates as AbortError.
+  async function fetchJson(url, signal, ms, label) {
+    const ctrl = new AbortController();
+    const onAbort = () => ctrl.abort();
+    if (signal) {
+      if (signal.aborted) ctrl.abort();
+      else signal.addEventListener('abort', onAbort, { once: true });
+    }
+    let timedOut = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      ctrl.abort();
+    }, ms);
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) throw new Error(`${label}回應 ${res.status}`);
+      return await res.json();
+    } catch (error) {
+      if (timedOut && !signal?.aborted) throw new Error(`${label}連線逾時`);
+      throw error;
+    } finally {
+      clearTimeout(timer);
+      if (signal) signal.removeEventListener('abort', onAbort);
     }
   }
 
@@ -553,9 +590,7 @@
     url.searchParams.set('timezone', 'auto');
     url.searchParams.set('cell_selection', 'nearest');
 
-    const res = await fetch(url, { signal });
-    if (!res.ok) throw new Error(`系集預報回應 ${res.status}`);
-    return res.json();
+    return fetchJson(url, signal, 12000, '系集預報');
   }
 
   async function fetchGridSamples(samples, signal) {
@@ -578,22 +613,17 @@
 
     if (useJma) {
       try {
-        const res = await fetch(buildUrl('jma_msm'), { signal });
-        if (res.ok) {
-          const raw = await res.json();
-          const arr = Array.isArray(raw) ? raw : [raw];
-          if (arr.length === samples.length && arr[0]?.minutely_15?.precipitation?.some(v => v !== null)) {
-            return arr;
-          }
+        const raw = await fetchJson(buildUrl('jma_msm'), signal, 9000, '格點預報');
+        const arr = Array.isArray(raw) ? raw : [raw];
+        if (arr.length === samples.length && arr[0]?.minutely_15?.precipitation?.some(v => v !== null)) {
+          return arr;
         }
       } catch (e) {
-        if (e?.name === 'AbortError') throw e;
+        if (signal?.aborted) throw e;
       }
     }
 
-    const res = await fetch(buildUrl(null), { signal });
-    if (!res.ok) throw new Error(`氣象服務回應 ${res.status}`);
-    const raw = await res.json();
+    const raw = await fetchJson(buildUrl(null), signal, 12000, '氣象服務');
     const arr = Array.isArray(raw) ? raw : [raw];
     if (arr.length !== samples.length) throw new Error('氣象取樣資料不完整');
     return arr;
@@ -606,267 +636,326 @@
     ]);
   }
 
+  let lastBundle = null;
+
+  function bundleKey() {
+    if (!state.pos) return '';
+    return `${state.pos.latitude.toFixed(5)},${state.pos.longitude.toFixed(5)},${state.radius}`;
+  }
+
+  async function fetchBundle(signal) {
+    const { latitude: lat, longitude: lon } = state.pos;
+    const key = bundleKey();
+    const samples = buildSamples();
+    const inTaiwan = Boolean(window.CWA_LIVE?.isInTaiwanRadar(lat, lon));
+    let gridError = null;
+
+    const ensPromise = fetchEnsembleCenter(lat, lon, signal).catch(e => {
+      if (signal.aborted) throw e;
+      return null;
+    });
+    const gridPromise = fetchGridSamples(samples, signal).catch(e => {
+      if (signal.aborted) throw e;
+      gridError = e;
+      return null;
+    });
+    const radarPromise = inTaiwan ? withSoftTimeout(window.CWA_LIVE.fetchRadar().catch(() => null), 6000) : Promise.resolve(null);
+    const gaugePromise = inTaiwan ? withSoftTimeout(window.CWA_LIVE.fetchNearestGauges(lat, lon, 3).catch(() => ({ gauges: [], countyName: null })), 6000) : Promise.resolve({ gauges: [], countyName: null });
+
+    const [ensRaw, gridSets, radarObj, gaugeResult] = await Promise.all([ensPromise, gridPromise, radarPromise, gaugePromise]);
+    if (signal.aborted) throw new DOMException('superseded', 'AbortError');
+    if (!ensRaw && !gridSets) throw gridError || new Error('氣象服務暫時無法連線');
+
+    const countyName = state.pos.manual ? state.pos.label : gaugeResult?.countyName;
+    const hazards = inTaiwan && countyName
+      ? await withSoftTimeout(window.CWA_LIVE.fetchHazardsForCounty(countyName).catch(() => []), 3000) || []
+      : [];
+    if (signal.aborted) throw new DOMException('superseded', 'AbortError');
+
+    return { key, lat, lon, samples, inTaiwan, ensRaw, gridSets, gridError, radarObj, gaugeResult, countyName, hazards, fetchedAt: Date.now() };
+  }
+
+  // Everything below works on already-fetched data, so threshold / lead changes can re-run it offline.
+  async function evaluate(bundle, silent = false) {
+    const { lat, lon, samples, ensRaw, gridSets, gridError, radarObj, gaugeResult, countyName, hazards, fetchedAt } = bundle;
+    const nowSec = Date.now() / 1000;
+    const gauges = gaugeResult?.gauges || [];
+
+    // If the 17-point grid request failed, keep going with the ensemble centre, radar and gauges.
+    const all = samples.map((sample, i) => analyze(gridSets ? gridSets[i] : null, sample));
+    const ensemble = ensRaw ? parseEnsembleCenter(ensRaw, nowSec) : null;
+    if (ensemble) {
+      all[0] = analyze(ensemble.syntheticData, samples[0]);
+    }
+
+    const center = all[0];
+    const steeringWind = ensemble?.steeringWind || null;
+    const uniqueCells = gridSets ? uniqueGridCells(all) : 0;
+
+    lastRadarObj = radarObj;
+    if (window.CWA_LIVE) {
+      window.CWA_LIVE.renderRadarCanvas($('radarCanvas'), radarObj, lat, lon, state.radius);
+    }
+    updateRadarMetaLine(radarObj);
+
+    const radar = radarObj && window.CWA_LIVE
+      ? window.CWA_LIVE.analyzeRadar(radarObj, lat, lon, state.radius, samples, steeringWind, state.threshold)
+      : null;
+
+    if (radar?.sampleReads) {
+      all.forEach(pt => {
+        const r = radar.sampleReads[pt.id];
+        if (r) {
+          pt.radarDbz = r.dbz;
+          pt.radarMm15 = r.mm15;
+        }
+      });
+    }
+
+    const activeDbz = radar?.activeDbz || 18;
+    const movement = trend(all, center?.next);
+    const nearby = all.slice(1)
+      .filter(x => x.current || x.next || x.radarDbz >= activeDbz)
+      .sort((a, b) => (b.radarDbz - a.radarDbz) || ((a.current ? 0 : a.next || 1e18) - (b.current ? 0 : b.next || 1e18)))[0];
+
+    const availModels = (ensemble?.modelStats || []).filter(m => m.available);
+    const totalModels = availModels.length || 1;
+    const agreeNow = ensemble ? ensemble.agreeArr[ensemble.curIdx] : (center.current ? 1 : 0);
+    const agreeAtNext = ensemble && center.nextIndex >= 0 ? ensemble.agreeArr[center.nextIndex] : (center.next ? 1 : 0);
+    const rainModels3h = availModels.filter(m => m.willRain).length;
+
+    // Ground-truth gauge signals
+    const nearestGauge = gauges[0] || null;
+    const gaugeWetNow = Boolean(
+      (nearestGauge && nearestGauge.distanceKm <= 6 && nearestGauge.p10 >= 0.5) ||
+      gauges.filter(g => g.distanceKm <= 10 && g.p10 >= 0.5).length >= 2
+    );
+    const closeGauges = gauges.filter(g => g.distanceKm <= 6);
+    const gaugesAllDry = closeGauges.length >= 2 && closeGauges.every(g => g.p10 === 0 && g.p1h === 0);
+    const anyRecentGauge1h = gauges.some(g => g.distanceKm <= 10 && g.p1h >= 0.5);
+    const rh = ensemble?.rh;
+
+    // Radar frame age adjustment (conservative 0.5x up to 10 min)
+    let radarAgeMin = 0;
+    if (radar?.obsTime) {
+      const dt = new Date(radar.obsTime);
+      if (!Number.isNaN(dt.getTime())) radarAgeMin = pClamp((Date.now() - dt.getTime()) / 60000, 0, 20);
+    }
+    const radarTimeLabel = radar?.obsTime && window.CWA_LIVE ? window.CWA_LIVE.formatIsoClock(radar.obsTime) : '';
+    const radarCenterWet = Boolean(
+      radar && (
+        radar.center.dbz >= Math.max(24, activeDbz) ||
+        (radar.center.dbz >= activeDbz && (anyRecentGauge1h || (rh != null && rh >= 70) || center.current || agreeNow >= 2))
+      )
+    );
+    const radarVirga = Boolean(
+      radar && !gaugeWetNow && !radarCenterWet &&
+      radar.center.dbz >= activeDbz && radar.center.dbz < 24 &&
+      (gaugesAllDry || (rh != null && rh < 68))
+    );
+
+    let radarArrival = null;
+    if (radar?.upwindArrival) {
+      const adjEta = Math.max(1, Math.round(radar.upwindArrival.etaMinutes - Math.min(10, radarAgeMin * 0.5)));
+      if (adjEta <= Math.max(state.lead, 90)) {
+        radarArrival = { ...radar.upwindArrival, adjEta, arrivalTs: nowSec + adjEta * 60 };
+      }
+    }
+
+    const activeSources = [];
+    if (radar) activeSources.push('CWA雷達');
+    if (gauges.length) activeSources.push('雨量站');
+    if (totalModels > 1) activeSources.push(`${totalModels}模式`);
+    const fusionTag = activeSources.length ? activeSources.join(' + ') : '單模式';
+
+    state.lastData = center?.data || null;
+    updatePositionLine(center, countyName);
+    renderWarnings(hazards, countyName);
+    renderTimeline(center?.data);
+    $('updated').textContent = `更新於 ${new Date(fetchedAt).toLocaleTimeString('zh-TW', { hour12: false })}`;
+
+    let fusionText = '';
+
+    if (gaugeWetNow || radarCenterWet) {
+      // Estimate stop time blending radar upwind clearing and ensemble dry start
+      const radarClearMin = radar?.upwindClear ? Math.max(3, Math.round(radar.upwindClear.clearMinutes - Math.min(8, radarAgeMin * 0.4))) : null;
+      const stopMin = radarClearMin != null && center.stopMinutes != null
+        ? Math.round((radarClearMin * 0.65) + (center.stopMinutes * 0.35))
+        : (radarClearMin ?? center.stopMinutes);
+      const stopTs = stopMin != null ? nowSec + stopMin * 60 : center.stop;
+      const estMm15 = Math.max(
+        gaugeWetNow && nearestGauge ? nearestGauge.p10 * 1.5 : 0,
+        radar ? radar.center.mm15 : 0,
+        center.currentMm
+      );
+      const conf = (gaugeWetNow && radarCenterWet) ? 94 : gaugeWetNow ? 90 : (radar.center.dbz >= 30 ? 86 : 78);
+
+      updateRadarVector(steeringWind?.dirFromDeg ?? movement?.bearing);
+      renderDots(all, center, activeDbz);
+      setMetricLabels({ arrival: '預估雨停', direction: '實測強度', rain: '估計雨量', probability: '信心參考' });
+      $('dot').className = 'dot danger';
+      $('headline').textContent = stopMin != null ? `預計 ${stopMin} 分鐘後雨停` : '目前正在下雨';
+      $('sub').textContent = gaugeWetNow
+        ? `最近雨量站「${nearestGauge.name}」（${nearestGauge.distanceKm.toFixed(1)} km）過去 10 分鐘實測 ${nearestGauge.p10.toFixed(1)} mm${radarCenterWet ? `，雷達回波 ${radar.center.dbz} dBZ` : ''}。`
+        : `CWA 雷達${radarTimeLabel ? ` ${radarTimeLabel} ` : ' '}偵測中心回波 ${radar.center.dbz} dBZ；${radarClearMin != null ? '已依逆風乾燥空隙與系集推估雨停。' : '逆風側仍見連續回波。'}`;
+      $('arrival').textContent = stopTs ? `${clock(stopTs)} 前後` : '預報外';
+      $('direction').textContent = radar?.center.dbz >= 10 ? `${radar.center.dbz} dBZ` : '測站確認';
+      $('rain').textContent = `${estMm15.toFixed(2)} mm`;
+      $('prob').textContent = confidenceText(conf);
+      fusionText = `判定依據：${gaugeWetNow ? '地面雨量站實測降雨' : 'CWA 雷達回波確認'}${radarClearMin != null ? `；逆風側約 ${radar.upwindClear.distanceKm.toFixed(1)} km 處出現乾燥帶` : ''}；未來 3 小時 ${rainModels3h}/${totalModels} 個模式預報有雨。`;
+      await alertWeather({ current: true, currentMm: estMm15, stop: stopTs, stopMinutes: stopMin });
+    } else if (radarArrival) {
+      const conf = 64 + (rainModels3h / totalModels) * 18 + (radarArrival.dbz >= 30 ? 8 : 0) + (anyRecentGauge1h ? 4 : 0);
+      updateRadarVector(radarArrival.bearing);
+      renderDots(all, nearby || center, activeDbz);
+      setMetricLabels({ arrival: '雷達預估抵達', direction: '移近方向', rain: '回波強度', probability: '信心參考' });
+      $('dot').className = `dot ${radarArrival.adjEta <= state.lead ? 'danger' : 'warn'}`;
+      $('headline').textContent = `約 ${radarArrival.adjEta} 分鐘後可能下雨`;
+      $('sub').textContent = `CWA 雷達${radarTimeLabel ? ` ${radarTimeLabel} ` : ' '}在${radarArrival.direction}方約 ${radarArrival.distanceKm.toFixed(1)} km 處測得 ${radarArrival.dbz} dBZ 回波，隨 ${Math.round(radarArrival.speedKmh)} km/h 引導氣流移近。`;
+      $('arrival').textContent = `${clock(radarArrival.arrivalTs)} 前後`;
+      $('direction').textContent = `${radarArrival.direction} ${radarArrival.distanceKm.toFixed(1)} km`;
+      $('rain').textContent = `${radarArrival.dbz} dBZ（${radarArrival.mm15.toFixed(2)} mm）`;
+      $('prob').textContent = confidenceText(conf);
+      fusionText = `判定依據：CWA 雷達實測逆風外推（非僅靠數值模式內插），並交叉比對 ${rainModels3h}/${totalModels} 個模式未來 3 小時預報。`;
+      if (radarArrival.adjEta <= state.lead) {
+        await alertWeather({ next: radarArrival.arrivalTs, minutes: radarArrival.adjEta, direction: radarArrival.direction, mm: radarArrival.mm15 });
+      } else {
+        await clearAppBadgeSafe();
+      }
+    } else if (radarVirga) {
+      updateRadarVector(steeringWind?.dirFromDeg);
+      renderDots(all, center, activeDbz);
+      setMetricLabels({ arrival: '地面實測', direction: '上方回波', rain: '相對濕度', probability: '判定' });
+      $('dot').className = 'dot warn';
+      $('headline').textContent = '上方有微弱高空回波';
+      $('sub').textContent = `雷達測得 ${radar.center.dbz} dBZ，但鄰近 ${closeGauges.length} 座地面雨量站皆為 0.0 mm，可能為未落地雨幡（virga）或極細毛毛雨。`;
+      $('arrival').textContent = '0.0 mm';
+      $('direction').textContent = `${radar.center.dbz} dBZ`;
+      $('rain').textContent = rh != null ? `${rh}%` : '—';
+      $('prob').textContent = '待觀察';
+      fusionText = `判定依據：透過 CWA 地面雨量站交叉驗證，避免把微弱高空回波誤報為明顯降雨。`;
+      await clearAppBadgeSafe();
+    } else if (center.next && (agreeAtNext >= 2 || totalModels === 1 || radar?.nearestEcho)) {
+      const arrival = movement
+        ? pClamp((center.next * 2 + movement.projected) / 3, center.next - 900, center.next + 900)
+        : center.next;
+      const minutes = Math.max(0, Math.round((arrival * 1000 - nowSec * 1000) / 60000));
+      const conf = 46 + (agreeAtNext / totalModels) * 32 + (radar?.nearestEcho ? 10 : 0) + (movement ? 6 : 0) - ((center.gridOffsetKm || 0) > 3 ? 6 : 0);
+      updateRadarVector(movement?.bearing ?? radar?.nearestEcho?.bearing ?? steeringWind?.dirFromDeg);
+      renderDots(all, movement?.inner || nearby || center, activeDbz);
+      setMetricLabels({ arrival: '預估抵達', direction: '模式共識', rain: '系集雨量', probability: '信心參考' });
+      $('dot').className = `dot ${minutes <= state.lead ? 'danger' : 'warn'}`;
+      $('headline').textContent = minutes <= 0 ? '目前可能開始下雨' : `約 ${minutes} 分鐘後可能下雨`;
+      $('sub').textContent = `${agreeAtNext}/${totalModels} 個數值模式在 ${clock(arrival)} 前後達降雨門檻${radar?.nearestEcho ? `；雷達另於${radar.nearestEcho.direction}方 ${radar.nearestEcho.distanceKm.toFixed(1)} km 測得 ${radar.nearestEcho.dbz} dBZ 回波` : '；目前雷達尚未見直指本區回波'}。`;
+      $('arrival').textContent = `${clock(arrival)} ±15分`;
+      $('direction').textContent = `${agreeAtNext}/${totalModels} 模式${movement ? `・${movement.direction}` : ''}`;
+      $('rain').textContent = `${center.mm.toFixed(2)} mm`;
+      $('prob').textContent = confidenceText(conf);
+      fusionText = `判定依據：${agreeAtNext}/${totalModels} 模式加權系集共識${radar ? '（雷達目前逆風側無強回波，持續追蹤）' : ''}。`;
+      await alertWeather({ ...center, next: arrival, minutes, direction: movement?.direction || '未明' });
+    } else if (center.next && totalModels >= 3 && agreeAtNext === 1) {
+      updateRadarVector(null);
+      renderDots(all, nearby || center, activeDbz);
+      setMetricLabels({ arrival: '可能時段', direction: '模式共識', rain: '系集雨量', probability: '信心參考' });
+      $('dot').className = 'dot warn';
+      $('headline').textContent = `零星降雨機率偏低（1/${totalModels} 模式）`;
+      $('sub').textContent = `僅 1 個模式在 ${clock(center.next)} 預報有雨，其餘 ${totalModels - 1} 個模式偏乾且雷達無直指回波，暫不發送高警戒通知。`;
+      $('arrival').textContent = clock(center.next);
+      $('direction').textContent = `1/${totalModels} 模式`;
+      $('rain').textContent = `${center.mm.toFixed(2)} mm`;
+      $('prob').textContent = confidenceText(34);
+      fusionText = `判定依據：多模式過濾單一離群預報，降低誤報率；可在下方檢視各模式明細。`;
+      await clearAppBadgeSafe();
+    } else if (radar?.nearestEcho || nearby) {
+      const ne = radar?.nearestEcho;
+      updateRadarVector(ne?.bearing ?? null);
+      renderDots(all, nearby || center, activeDbz);
+      setMetricLabels({ arrival: '中心抵達', direction: '附近方向', rain: ne ? '附近回波' : '鄰近雨量', probability: '判定' });
+      $('dot').className = 'dot warn';
+      $('headline').textContent = '附近有雨，目前未直指你的位置';
+      $('sub').textContent = ne
+        ? `CWA 雷達在${ne.direction}方約 ${ne.distanceKm.toFixed(1)} km 處偵測到 ${ne.dbz} dBZ 回波，但不在目前引導氣流正上風處。`
+        : '周圍格點有局部降雨訊號，但中心 4 模式系集與雷達皆未確認會抵達。';
+      $('arrival').textContent = '尚未確認';
+      $('direction').textContent = ne ? `${ne.direction} ${ne.distanceKm.toFixed(1)} km` : nearby.direction;
+      $('rain').textContent = ne ? `${ne.dbz} dBZ` : `${(nearby.current ? nearby.currentMm : nearby.mm).toFixed(2)} mm`;
+      $('prob').textContent = '僅附近提示';
+      fusionText = `判定依據：${ne ? 'CWA 雷達實測鄰近回波，上風向路徑安全' : '鄰近格點提示，中心系集偏乾'}。`;
+      await clearAppBadgeSafe();
+    } else {
+      updateRadarVector(null);
+      renderDots(all, null, activeDbz);
+      setMetricLabels({ arrival: '預估抵達', direction: '模式共識', rain: '預估雨量', probability: '信心參考' });
+      $('dot').className = 'dot safe';
+      $('headline').textContent = '目前範圍內無明顯降雨';
+      $('sub').textContent = `${radar ? 'CWA 雷達、' : ''}${gauges.length ? '鄰近雨量站與 ' : ''}${totalModels} 模式系集皆未達穩定降雨門檻。`;
+      $('arrival').textContent = '無';
+      $('direction').textContent = `${rainModels3h}/${totalModels} 有雨`;
+      $('rain').textContent = '0.00 mm';
+      $('prob').textContent = confidenceText(radar && gauges.length ? 88 : 74);
+      fusionText = `判定依據：${activeSources.join('、')} 交叉確認無明顯降雨訊號。`;
+      await clearAppBadgeSafe();
+    }
+
+    renderEvidence(gauges, ensemble?.modelStats || [], steeringWind, uniqueCells, fusionText, fusionTag);
+    await saveBackgroundConfig();
+    if (!silent) message(`偵測完成（${fusionTag}）${gridError ? '；外圈格點暫時無法取得，改以中心系集與雷達判定' : ''}。`);
+  }
+
+  function showFailure(error) {
+    const raw = error?.message || '';
+    const offline = error instanceof TypeError || /failed to fetch|load failed|networkerror/i.test(raw) || navigator.onLine === false;
+    const text = offline ? '網路連線中斷或不穩' : (raw || '未知錯誤');
+    // Keep the last good result on screen if it is for this same place.
+    if (state.lastSuccessAt && lastBundle && lastBundle.key === bundleKey()) {
+      const at = new Date(state.lastSuccessAt).toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
+      $('updated').textContent = `更新失敗・沿用 ${at} 結果`;
+      message(`${text}；先保留上次結果，稍後自動重試。`, true);
+      return;
+    }
+    $('dot').className = 'dot danger';
+    $('headline').textContent = '預報取得失敗';
+    $('sub').textContent = '請檢查網路後再試一次。';
+    message(text, true);
+  }
+
   forecast = async function precisionForecast(silent = false) {
     if (!state.pos) return;
     const seq = ++forecastSeq;
     if (activeController) activeController.abort();
-    activeController = new AbortController();
+    const controller = new AbortController();
+    activeController = controller;
 
     if (!silent) message('正在整合 CWA 雷達、雨量站與 4 模式預報…');
     setLoading(true);
+    state.inFlight = true;
 
     try {
-      const { latitude: lat, longitude: lon } = state.pos;
-      const samples = buildSamples();
-      const inTaiwan = Boolean(window.CWA_LIVE?.isInTaiwanRadar(lat, lon));
-
-      const ensPromise = fetchEnsembleCenter(lat, lon, activeController.signal).catch(() => null);
-      const gridPromise = fetchGridSamples(samples, activeController.signal);
-      const radarPromise = inTaiwan ? withSoftTimeout(window.CWA_LIVE.fetchRadar().catch(() => null), 6000) : Promise.resolve(null);
-      const gaugePromise = inTaiwan ? withSoftTimeout(window.CWA_LIVE.fetchNearestGauges(lat, lon, 3).catch(() => ({ gauges: [], countyName: null })), 6000) : Promise.resolve({ gauges: [], countyName: null });
-
-      const [ensRaw, gridSets, radarObj, gaugeResult] = await Promise.all([
-        ensPromise,
-        gridPromise,
-        radarPromise,
-        gaugePromise
-      ]);
+      const bundle = await fetchBundle(controller.signal);
       if (seq !== forecastSeq) return;
-
-      const nowSec = Date.now() / 1000;
-      const gauges = gaugeResult?.gauges || [];
-      const countyName = state.pos.manual ? state.pos.label : gaugeResult?.countyName;
-      const hazards = inTaiwan && countyName
-        ? await withSoftTimeout(window.CWA_LIVE.fetchHazardsForCounty(countyName).catch(() => []), 3000) || []
-        : [];
-      if (seq !== forecastSeq) return;
-
-      const all = gridSets.map((data, i) => analyze(data, samples[i]));
-      const ensemble = ensRaw ? parseEnsembleCenter(ensRaw, nowSec) : null;
-      if (ensemble) {
-        all[0] = analyze(ensemble.syntheticData, samples[0]);
-      }
-
-      const center = all[0];
-      const steeringWind = ensemble?.steeringWind || null;
-      const uniqueCells = uniqueGridCells(all);
-
-      lastRadarObj = radarObj;
-      if (window.CWA_LIVE) {
-        window.CWA_LIVE.renderRadarCanvas($('radarCanvas'), radarObj, lat, lon, state.radius);
-      }
-      updateRadarMetaLine(radarObj);
-
-      const radar = radarObj && window.CWA_LIVE
-        ? window.CWA_LIVE.analyzeRadar(radarObj, lat, lon, state.radius, samples, steeringWind, state.threshold)
-        : null;
-
-      if (radar?.sampleReads) {
-        all.forEach(pt => {
-          const r = radar.sampleReads[pt.id];
-          if (r) {
-            pt.radarDbz = r.dbz;
-            pt.radarMm15 = r.mm15;
-          }
-        });
-      }
-
-      const activeDbz = radar?.activeDbz || 18;
-      const movement = trend(all, center?.next);
-      const nearby = all.slice(1)
-        .filter(x => x.current || x.next || x.radarDbz >= activeDbz)
-        .sort((a, b) => (b.radarDbz - a.radarDbz) || ((a.current ? 0 : a.next || 1e18) - (b.current ? 0 : b.next || 1e18)))[0];
-
-      const availModels = (ensemble?.modelStats || []).filter(m => m.available);
-      const totalModels = availModels.length || 1;
-      const agreeNow = ensemble ? ensemble.agreeArr[ensemble.curIdx] : (center.current ? 1 : 0);
-      const agreeAtNext = ensemble && center.nextIndex >= 0 ? ensemble.agreeArr[center.nextIndex] : (center.next ? 1 : 0);
-      const rainModels3h = availModels.filter(m => m.willRain).length;
-
-      // Ground-truth gauge signals
-      const nearestGauge = gauges[0] || null;
-      const gaugeWetNow = Boolean(
-        (nearestGauge && nearestGauge.distanceKm <= 6 && nearestGauge.p10 >= 0.5) ||
-        gauges.filter(g => g.distanceKm <= 10 && g.p10 >= 0.5).length >= 2
-      );
-      const closeGauges = gauges.filter(g => g.distanceKm <= 6);
-      const gaugesAllDry = closeGauges.length >= 2 && closeGauges.every(g => g.p10 === 0 && g.p1h === 0);
-      const anyRecentGauge1h = gauges.some(g => g.distanceKm <= 10 && g.p1h >= 0.5);
-      const rh = ensemble?.rh;
-
-      // Radar frame age adjustment (conservative 0.5x up to 10 min)
-      let radarAgeMin = 0;
-      if (radar?.obsTime) {
-        const dt = new Date(radar.obsTime);
-        if (!Number.isNaN(dt.getTime())) radarAgeMin = pClamp((Date.now() - dt.getTime()) / 60000, 0, 20);
-      }
-      const radarTimeLabel = radar?.obsTime && window.CWA_LIVE ? window.CWA_LIVE.formatIsoClock(radar.obsTime) : '';
-      const radarCenterWet = Boolean(
-        radar && (
-          radar.center.dbz >= Math.max(24, activeDbz) ||
-          (radar.center.dbz >= activeDbz && (anyRecentGauge1h || (rh != null && rh >= 70) || center.current || agreeNow >= 2))
-        )
-      );
-      const radarVirga = Boolean(
-        radar && !gaugeWetNow && !radarCenterWet &&
-        radar.center.dbz >= activeDbz && radar.center.dbz < 24 &&
-        (gaugesAllDry || (rh != null && rh < 68))
-      );
-
-      let radarArrival = null;
-      if (radar?.upwindArrival) {
-        const adjEta = Math.max(1, Math.round(radar.upwindArrival.etaMinutes - Math.min(10, radarAgeMin * 0.5)));
-        if (adjEta <= Math.max(state.lead, 90)) {
-          radarArrival = { ...radar.upwindArrival, adjEta, arrivalTs: nowSec + adjEta * 60 };
-        }
-      }
-
-      const activeSources = [];
-      if (radar) activeSources.push('CWA雷達');
-      if (gauges.length) activeSources.push('雨量站');
-      if (totalModels > 1) activeSources.push(`${totalModels}模式`);
-      const fusionTag = activeSources.length ? activeSources.join(' + ') : '單模式';
-
-      state.lastData = center?.data || null;
-      updatePositionLine(center, countyName);
-      renderWarnings(hazards, countyName);
-      renderTimeline(center?.data);
-      $('updated').textContent = `更新於 ${new Date().toLocaleTimeString('zh-TW', { hour12: false })}`;
-
-      let fusionText = '';
-
-      if (gaugeWetNow || radarCenterWet) {
-        // Estimate stop time blending radar upwind clearing and ensemble dry start
-        const radarClearMin = radar?.upwindClear ? Math.max(3, Math.round(radar.upwindClear.clearMinutes - Math.min(8, radarAgeMin * 0.4))) : null;
-        const stopMin = radarClearMin != null && center.stopMinutes != null
-          ? Math.round((radarClearMin * 0.65) + (center.stopMinutes * 0.35))
-          : (radarClearMin ?? center.stopMinutes);
-        const stopTs = stopMin != null ? nowSec + stopMin * 60 : center.stop;
-        const estMm15 = Math.max(
-          gaugeWetNow && nearestGauge ? nearestGauge.p10 * 1.5 : 0,
-          radar ? radar.center.mm15 : 0,
-          center.currentMm
-        );
-        const conf = (gaugeWetNow && radarCenterWet) ? 94 : gaugeWetNow ? 90 : (radar.center.dbz >= 30 ? 86 : 78);
-
-        updateRadarVector(steeringWind?.dirFromDeg ?? movement?.bearing);
-        renderDots(all, center, activeDbz);
-        setMetricLabels({ arrival: '預估雨停', direction: '實測強度', rain: '估計雨量', probability: '信心參考' });
-        $('dot').className = 'dot danger';
-        $('headline').textContent = stopMin != null ? `預計 ${stopMin} 分鐘後雨停` : '目前正在下雨';
-        $('sub').textContent = gaugeWetNow
-          ? `最近雨量站「${nearestGauge.name}」（${nearestGauge.distanceKm.toFixed(1)} km）過去 10 分鐘實測 ${nearestGauge.p10.toFixed(1)} mm${radarCenterWet ? `，雷達回波 ${radar.center.dbz} dBZ` : ''}。`
-          : `CWA 雷達${radarTimeLabel ? ` ${radarTimeLabel} ` : ' '}偵測中心回波 ${radar.center.dbz} dBZ；${radarClearMin != null ? '已依逆風乾燥空隙與系集推估雨停。' : '逆風側仍見連續回波。'}`;
-        $('arrival').textContent = stopTs ? `${clock(stopTs)} 前後` : '預報外';
-        $('direction').textContent = radar?.center.dbz >= 10 ? `${radar.center.dbz} dBZ` : '測站確認';
-        $('rain').textContent = `${estMm15.toFixed(2)} mm`;
-        $('prob').textContent = confidenceText(conf);
-        fusionText = `判定依據：${gaugeWetNow ? '地面雨量站實測降雨' : 'CWA 雷達回波確認'}${radarClearMin != null ? `；逆風側約 ${radar.upwindClear.distanceKm.toFixed(1)} km 處出現乾燥帶` : ''}；未來 3 小時 ${rainModels3h}/${totalModels} 個模式預報有雨。`;
-        await alertWeather({ current: true, currentMm: estMm15, stop: stopTs, stopMinutes: stopMin });
-      } else if (radarArrival) {
-        const conf = 64 + (rainModels3h / totalModels) * 18 + (radarArrival.dbz >= 30 ? 8 : 0) + (anyRecentGauge1h ? 4 : 0);
-        updateRadarVector(radarArrival.bearing);
-        renderDots(all, nearby || center, activeDbz);
-        setMetricLabels({ arrival: '雷達預估抵達', direction: '移近方向', rain: '回波強度', probability: '信心參考' });
-        $('dot').className = `dot ${radarArrival.adjEta <= state.lead ? 'danger' : 'warn'}`;
-        $('headline').textContent = `約 ${radarArrival.adjEta} 分鐘後可能下雨`;
-        $('sub').textContent = `CWA 雷達${radarTimeLabel ? ` ${radarTimeLabel} ` : ' '}在${radarArrival.direction}方約 ${radarArrival.distanceKm.toFixed(1)} km 處測得 ${radarArrival.dbz} dBZ 回波，隨 ${Math.round(radarArrival.speedKmh)} km/h 引導氣流移近。`;
-        $('arrival').textContent = `${clock(radarArrival.arrivalTs)} 前後`;
-        $('direction').textContent = `${radarArrival.direction} ${radarArrival.distanceKm.toFixed(1)} km`;
-        $('rain').textContent = `${radarArrival.dbz} dBZ（${radarArrival.mm15.toFixed(2)} mm）`;
-        $('prob').textContent = confidenceText(conf);
-        fusionText = `判定依據：CWA 雷達實測逆風外推（非僅靠數值模式內插），並交叉比對 ${rainModels3h}/${totalModels} 個模式未來 3 小時預報。`;
-        if (radarArrival.adjEta <= state.lead) {
-          await alertWeather({ next: radarArrival.arrivalTs, minutes: radarArrival.adjEta, direction: radarArrival.direction, mm: radarArrival.mm15 });
-        } else {
-          await clearAppBadgeSafe();
-        }
-      } else if (radarVirga) {
-        updateRadarVector(steeringWind?.dirFromDeg);
-        renderDots(all, center, activeDbz);
-        setMetricLabels({ arrival: '地面實測', direction: '上方回波', rain: '相對濕度', probability: '判定' });
-        $('dot').className = 'dot warn';
-        $('headline').textContent = '上方有微弱高空回波';
-        $('sub').textContent = `雷達測得 ${radar.center.dbz} dBZ，但鄰近 ${closeGauges.length} 座地面雨量站皆為 0.0 mm，可能為未落地雨幡（virga）或極細毛毛雨。`;
-        $('arrival').textContent = '0.0 mm';
-        $('direction').textContent = `${radar.center.dbz} dBZ`;
-        $('rain').textContent = rh != null ? `${rh}%` : '—';
-        $('prob').textContent = '待觀察';
-        fusionText = `判定依據：透過 CWA 地面雨量站交叉驗證，避免把微弱高空回波誤報為明顯降雨。`;
-        await clearAppBadgeSafe();
-      } else if (center.next && (agreeAtNext >= 2 || totalModels === 1 || radar?.nearestEcho)) {
-        const arrival = movement
-          ? pClamp((center.next * 2 + movement.projected) / 3, center.next - 900, center.next + 900)
-          : center.next;
-        const minutes = Math.max(0, Math.round((arrival * 1000 - nowSec * 1000) / 60000));
-        const conf = 46 + (agreeAtNext / totalModels) * 32 + (radar?.nearestEcho ? 10 : 0) + (movement ? 6 : 0) - ((center.gridOffsetKm || 0) > 3 ? 6 : 0);
-        updateRadarVector(movement?.bearing ?? radar?.nearestEcho?.bearing ?? steeringWind?.dirFromDeg);
-        renderDots(all, movement?.inner || nearby || center, activeDbz);
-        setMetricLabels({ arrival: '預估抵達', direction: '模式共識', rain: '系集雨量', probability: '信心參考' });
-        $('dot').className = `dot ${minutes <= state.lead ? 'danger' : 'warn'}`;
-        $('headline').textContent = minutes <= 0 ? '目前可能開始下雨' : `約 ${minutes} 分鐘後可能下雨`;
-        $('sub').textContent = `${agreeAtNext}/${totalModels} 個數值模式在 ${clock(arrival)} 前後達降雨門檻${radar?.nearestEcho ? `；雷達另於${radar.nearestEcho.direction}方 ${radar.nearestEcho.distanceKm.toFixed(1)} km 測得 ${radar.nearestEcho.dbz} dBZ 回波` : '；目前雷達尚未見直指本區回波'}。`;
-        $('arrival').textContent = `${clock(arrival)} ±15分`;
-        $('direction').textContent = `${agreeAtNext}/${totalModels} 模式${movement ? `・${movement.direction}` : ''}`;
-        $('rain').textContent = `${center.mm.toFixed(2)} mm`;
-        $('prob').textContent = confidenceText(conf);
-        fusionText = `判定依據：${agreeAtNext}/${totalModels} 模式加權系集共識${radar ? '（雷達目前逆風側無強回波，持續追蹤）' : ''}。`;
-        await alertWeather({ ...center, next: arrival, minutes, direction: movement?.direction || '未明' });
-      } else if (center.next && totalModels >= 3 && agreeAtNext === 1) {
-        updateRadarVector(null);
-        renderDots(all, nearby || center, activeDbz);
-        setMetricLabels({ arrival: '可能時段', direction: '模式共識', rain: '系集雨量', probability: '信心參考' });
-        $('dot').className = 'dot warn';
-        $('headline').textContent = `零星降雨機率偏低（1/${totalModels} 模式）`;
-        $('sub').textContent = `僅 1 個模式在 ${clock(center.next)} 預報有雨，其餘 ${totalModels - 1} 個模式偏乾且雷達無直指回波，暫不發送高警戒通知。`;
-        $('arrival').textContent = clock(center.next);
-        $('direction').textContent = `1/${totalModels} 模式`;
-        $('rain').textContent = `${center.mm.toFixed(2)} mm`;
-        $('prob').textContent = confidenceText(34);
-        fusionText = `判定依據：多模式過濾單一離群預報，降低誤報率；可在下方檢視各模式明細。`;
-        await clearAppBadgeSafe();
-      } else if (radar?.nearestEcho || nearby) {
-        const ne = radar?.nearestEcho;
-        updateRadarVector(ne?.bearing ?? null);
-        renderDots(all, nearby || center, activeDbz);
-        setMetricLabels({ arrival: '中心抵達', direction: '附近方向', rain: ne ? '附近回波' : '鄰近雨量', probability: '判定' });
-        $('dot').className = 'dot warn';
-        $('headline').textContent = '附近有雨，目前未直指你的位置';
-        $('sub').textContent = ne
-          ? `CWA 雷達在${ne.direction}方約 ${ne.distanceKm.toFixed(1)} km 處偵測到 ${ne.dbz} dBZ 回波，但不在目前引導氣流正上風處。`
-          : '周圍格點有局部降雨訊號，但中心 4 模式系集與雷達皆未確認會抵達。';
-        $('arrival').textContent = '尚未確認';
-        $('direction').textContent = ne ? `${ne.direction} ${ne.distanceKm.toFixed(1)} km` : nearby.direction;
-        $('rain').textContent = ne ? `${ne.dbz} dBZ` : `${(nearby.current ? nearby.currentMm : nearby.mm).toFixed(2)} mm`;
-        $('prob').textContent = '僅附近提示';
-        fusionText = `判定依據：${ne ? 'CWA 雷達實測鄰近回波，上風向路徑安全' : '鄰近格點提示，中心系集偏乾'}。`;
-        await clearAppBadgeSafe();
-      } else {
-        updateRadarVector(null);
-        renderDots(all, null, activeDbz);
-        setMetricLabels({ arrival: '預估抵達', direction: '模式共識', rain: '預估雨量', probability: '信心參考' });
-        $('dot').className = 'dot safe';
-        $('headline').textContent = '目前範圍內無明顯降雨';
-        $('sub').textContent = `${radar ? 'CWA 雷達、' : ''}${gauges.length ? '鄰近雨量站與 ' : ''}${totalModels} 模式系集皆未達穩定降雨門檻。`;
-        $('arrival').textContent = '無';
-        $('direction').textContent = `${rainModels3h}/${totalModels} 有雨`;
-        $('rain').textContent = '0.00 mm';
-        $('prob').textContent = confidenceText(radar && gauges.length ? 88 : 74);
-        fusionText = `判定依據：${activeSources.join('、')} 交叉確認無明顯降雨訊號。`;
-        await clearAppBadgeSafe();
-      }
-
-      renderEvidence(gauges, ensemble?.modelStats || [], steeringWind, uniqueCells, fusionText, fusionTag);
-      await saveBackgroundConfig();
-      if (!silent) message(`偵測完成（${fusionTag}）。`);
+      lastBundle = bundle;
+      await evaluate(bundle, silent);
+      state.lastSuccessAt = bundle.fetchedAt;
     } catch (error) {
-      if (error?.name === 'AbortError' || seq !== forecastSeq) return;
-      $('dot').className = 'dot danger';
-      $('headline').textContent = '預報取得失敗';
-      $('sub').textContent = '請檢查網路後再試一次。';
-      message(error.message || '未知錯誤', true);
+      if (controller.signal.aborted || seq !== forecastSeq) return;
+      console.warn(error);
+      showFailure(error);
     } finally {
-      if (seq === forecastSeq) setLoading(false);
+      if (seq === forecastSeq) {
+        setLoading(false);
+        state.inFlight = false;
+      }
+    }
+  };
+
+  window.reevaluateForecast = async function reevaluateForecast() {
+    if (!lastBundle || lastBundle.key !== bundleKey()) return forecast(true);
+    try {
+      await evaluate(lastBundle, true);
+      message('已依新設定重新判定（沿用最新資料）。');
+    } catch (error) {
+      console.warn(error);
+      forecast(true);
     }
   };
 
@@ -880,7 +969,8 @@
       timestamp: position.timestamp || Date.now()
     };
     const old = state.pos;
-    if (old && !old.manual && Date.now() - old.timestamp < 120000 && candidate.accuracy > Math.max(1000, old.accuracy * 1.8)) {
+    const wasCached = Boolean(old?.cached);
+    if (old && !old.manual && !wasCached && Date.now() - old.timestamp < 120000 && candidate.accuracy > Math.max(1000, old.accuracy * 1.8)) {
       return;
     }
     state.pos = candidate;
@@ -891,7 +981,13 @@
     await saveBackgroundConfig();
     const moved = old && !old.manual ? km(old.latitude, old.longitude, candidate.latitude, candidate.longitude) : Infinity;
     const moveThreshold = Math.max(0.3, ((old?.accuracy || 0) + candidate.accuracy) / 2000);
-    if (!old || old.manual || moved >= moveThreshold || candidate.accuracy < old.accuracy * 0.65) {
+    if (wasCached && moved < moveThreshold && lastBundle && !state.inFlight) {
+      // Fresh fix is next to the last-known one: re-use the data just fetched for it.
+      lastBundle.key = bundleKey();
+      evaluate(lastBundle, true).catch(() => forecast(true));
+      return;
+    }
+    if (!old || old.manual || wasCached || moved >= moveThreshold || candidate.accuracy < old.accuracy * 0.65) {
       forecast();
     }
   };
@@ -899,15 +995,14 @@
   start = function precisionStart(automatic = false) {
     if (!navigator.geolocation) return positionError({ code: 2 });
     message(automatic ? '正在自動取得高精度位置…' : '正在重新取得高精度位置…');
-    setLocationChip('GPS 定位中…', false);
+    setLocationChip(state.pos?.cached ? '上次位置・GPS 更新中' : 'GPS 定位中…', false);
     if (state.watch !== null) navigator.geolocation.clearWatch(state.watch);
     state.watch = navigator.geolocation.watchPosition(got, positionError, {
       enableHighAccuracy: true,
       maximumAge: 15000,
       timeout: 25000
     });
-    clearInterval(state.timer);
-    state.timer = setInterval(() => forecast(true), 300000);
+    scheduleRefresh();
     $('start').textContent = '重新定位';
   };
 })();
