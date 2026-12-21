@@ -1,13 +1,13 @@
 {
   "schema": 6,
-  "generated_at": "2026-12-22T00:22:20+08:00",
+  "generated_at": "2026-12-22T07:08:53+08:00",
   "weather_updated_at": "2026-12-22T00:22:10+08:00",
   "target_date": "2026-12-23",
   "typhoons": [],
   "jma_updated_at": "2026-11-11T14:57:20+08:00",
   "official_closures": {
     "fetch_ok": true,
-    "updated_text": "2026/12/22 00:20:13",
+    "updated_text": "2026/12/22 07:08:15",
     "no_notice": true,
     "rows": [
       {
@@ -907,10 +907,14 @@
   "health": {
     "typhoon_error": null,
     "dgpa_error": null,
-    "weather_error_count": 0,
-    "weather_errors": [],
-    "holiday_weather_error_count": 0,
-    "holiday_weather_errors": [],
+    "weather_error_count": 1,
+    "weather_errors": [
+      "batch: 429 Client Error: Too Many Requests for url: https://api.open-meteo.com/v1/forecast?latitude=25.1283%2C25.0375%2C25.012%2C24.9937%2C24.8138%2C24.839%2C24.5602%2C24.1477%2C24.0756%2C23.9609%2C23.7092%2C23.4801%2C23.4518%2C22.9997%2C22.6273%2C22.5519%2C24.7021%2C23.9911%2C22.7554%2C23.5712%2C24.4368%2C26.1605&longitude=121.7419%2C121.5637%2C121.4657%2C121.301%2C120.9675%2C121.0177%2C120.8214%2C120.6736%2C120.544%2C120.9719%2C120.4313%2C120.4491%2C120.2555%2C120.227%2C120.3014%2C120.5488%2C121.7378%2C121.6112%2C121.15%2C119.5793%2C118.3186%2C119.9517&daily=precipitation_sum%2Cwind_speed_10m_max%2Cwind_gusts_10m_max&forecast_days=3&timezone=Asia%2FTaipei&cell_selection=nearest"
+    ],
+    "holiday_weather_error_count": 1,
+    "holiday_weather_errors": [
+      "batch: 429 Client Error: Too Many Requests for url: https://api.open-meteo.com/v1/forecast?latitude=25.1283%2C25.0375%2C25.012%2C24.9937%2C24.8138%2C24.839%2C24.5602%2C24.1477%2C24.0756%2C23.9609%2C23.7092%2C23.4801%2C23.4518%2C22.9997%2C22.6273%2C22.5519%2C24.7021%2C23.9911%2C22.7554%2C23.5712%2C24.4368%2C26.1605&longitude=121.7419%2C121.5637%2C121.4657%2C121.301%2C120.9675%2C121.0177%2C120.8214%2C120.6736%2C120.544%2C120.9719%2C120.4313%2C120.4491%2C120.2555%2C120.227%2C120.3014%2C120.5488%2C121.7378%2C121.6112%2C121.15%2C119.5793%2C118.3186%2C119.9517&daily=precipitation_sum%2Cwind_speed_10m_max%2Cwind_gusts_10m_max&forecast_days=3&timezone=Asia%2FTaipei&cell_selection=nearest"
+    ],
     "typhoon_count": 0,
     "cwa_sent": "2026-11-11T14:57:20+08:00",
     "typhoon_empty_verified": true,
@@ -942,13 +946,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -984,13 +986,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1026,13 +1026,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1068,13 +1066,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1110,13 +1106,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1152,13 +1146,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1194,13 +1186,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1236,13 +1226,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1278,13 +1266,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1320,13 +1306,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1362,13 +1346,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1404,13 +1386,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 24,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1445,13 +1425,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1487,13 +1465,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1529,13 +1505,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1571,13 +1545,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1613,13 +1585,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1655,13 +1625,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1697,13 +1665,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1738,13 +1704,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1779,13 +1743,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1821,13 +1783,11 @@
             "day_offset": 1,
             "risk_score": 0,
             "likelihood_pct": 2,
-            "confidence": "較高",
+            "confidence": "中",
             "model_agreement": {
-              "total": 4,
-              "agree": 4,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1871,11 +1831,9 @@
             "likelihood_pct": 6,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 2,
-              "min_score": 0,
-              "max_score": 45,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1914,11 +1872,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1955,11 +1911,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -1996,11 +1950,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2037,11 +1989,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2078,11 +2028,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2119,11 +2067,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2160,11 +2106,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2201,11 +2145,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2242,11 +2184,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2283,11 +2223,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2324,11 +2262,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2365,11 +2301,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2406,11 +2340,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2447,11 +2379,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2488,11 +2418,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2529,11 +2457,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2570,11 +2496,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2611,11 +2535,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 24,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2652,11 +2574,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 24,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2693,11 +2613,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2734,11 +2652,9 @@
             "likelihood_pct": 2,
             "confidence": "中低",
             "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 0,
-              "band": "low"
+              "total": 0,
+              "agree": 0,
+              "band": "single"
             },
             "official": false,
             "official_status": "",
@@ -2771,19 +2687,11 @@
       }
     ],
     "note": "模型估計可能性採 4 模式加權系集（JMA-MSM／ECMWF／ICON／GFS）與逐小時內插颱風路徑距離，套用原本停班停課參考門檻公式產生，並非經歷史樣本校準的統計機率。",
-    "rescored_at": "2026-12-22T00:22:20+08:00"
+    "rescored_at": "2026-12-22T07:08:53+08:00"
   },
   "typhoon_updated_at": "2026-11-11T14:57:20+08:00",
   "typhoon_source": "中央氣象署 W-C0034-005",
   "hazards": {
-    "桃園市": [
-      {
-        "label": "陸上強風特報",
-        "phenomena": "陸上強風",
-        "significance": "特報",
-        "end_time": "2026-12-22T23:00:00+08:00"
-      }
-    ],
     "屏東縣": [
       {
         "label": "陸上強風特報",
@@ -2809,252 +2717,252 @@
       }
     ]
   },
-  "hazards_updated_at": "2026-12-21T22:31:35+08:00",
+  "hazards_updated_at": "2026-12-22T04:23:17+08:00",
   "observations": {
     "臺中市": {
-      "wind_station": "國三S175K",
-      "wind_kmh": 13.3,
-      "gust_kmh": 19.8,
-      "temp_c": 13.1,
-      "obs_time": "2026-12-22T00:00:00+08:00",
+      "wind_station": "國三S168K",
+      "wind_kmh": 9.4,
+      "gust_kmh": 14.0,
+      "temp_c": 14.1,
+      "obs_time": "2026-12-22T06:50:00+08:00",
       "rain_station": "南湖圈谷",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 2.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "臺南市": {
       "wind_station": "水試所海水繁養殖中心",
-      "wind_kmh": 14.0,
-      "gust_kmh": 22.7,
-      "temp_c": 15.8,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "關山",
+      "wind_kmh": 11.5,
+      "gust_kmh": 16.9,
+      "temp_c": 14.7,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "臺南",
       "rain_1h_mm": 0.0,
-      "rain_24h_mm": 1.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_24h_mm": 0.0,
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "桃園市": {
-      "wind_station": "新屋",
-      "wind_kmh": 29.9,
-      "gust_kmh": 46.8,
-      "temp_c": 16.5,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "東眼山",
+      "wind_station": "西濱S023K",
+      "wind_kmh": 36.4,
+      "gust_kmh": 47.5,
+      "temp_c": 17.7,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "四稜",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 1.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "臺東縣": {
       "wind_station": "蘭嶼",
-      "wind_kmh": 31.3,
-      "gust_kmh": 60.5,
-      "temp_c": 18.9,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "牛頭山",
-      "rain_1h_mm": 1.0,
-      "rain_24h_mm": 5.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "wind_kmh": 30.2,
+      "gust_kmh": 52.6,
+      "temp_c": 19.5,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "綠島",
+      "rain_1h_mm": 0.0,
+      "rain_24h_mm": 9.0,
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "新北市": {
-      "wind_station": "富貴角",
-      "wind_kmh": 15.8,
-      "gust_kmh": 40.0,
-      "temp_c": 14.2,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "雙溪",
-      "rain_1h_mm": 1.5,
-      "rain_24h_mm": 3.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "wind_station": "西濱N000K",
+      "wind_kmh": 36.7,
+      "gust_kmh": 55.4,
+      "temp_c": 18.2,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "福山植物園",
+      "rain_1h_mm": 0.5,
+      "rain_24h_mm": 10.5,
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "彰化縣": {
-      "wind_station": "王功漁港",
-      "wind_kmh": 15.5,
-      "gust_kmh": 25.9,
-      "temp_c": 15.7,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "彰師大",
+      "wind_station": "國三N196K",
+      "wind_kmh": 11.2,
+      "gust_kmh": 13.3,
+      "temp_c": 13.6,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "芬園",
       "rain_1h_mm": 0.0,
-      "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_24h_mm": 0.5,
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "花蓮縣": {
       "wind_station": "六十石",
-      "wind_kmh": 15.8,
-      "gust_kmh": 20.5,
-      "temp_c": 9.4,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "秀林",
-      "rain_1h_mm": 0.5,
-      "rain_24h_mm": 7.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "wind_kmh": 14.8,
+      "gust_kmh": 20.2,
+      "temp_c": 10.4,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "吉安光華",
+      "rain_1h_mm": 1.0,
+      "rain_24h_mm": 2.0,
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "苗栗縣": {
-      "wind_station": "國三N151K",
-      "wind_kmh": 12.6,
-      "gust_kmh": 20.5,
-      "temp_c": 13.9,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "馬都安",
+      "wind_station": "南庄",
+      "wind_kmh": 6.8,
+      "gust_kmh": 13.3,
+      "temp_c": 12.5,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "大河",
       "rain_1h_mm": 0.0,
-      "rain_24h_mm": 0.5,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_24h_mm": 0.0,
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "高雄市": {
-      "wind_station": "南沙島",
-      "wind_kmh": 20.9,
-      "gust_kmh": 45.0,
-      "temp_c": null,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "南沙島",
-      "rain_1h_mm": 4.0,
-      "rain_24h_mm": 11.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "wind_station": "東沙島",
+      "wind_kmh": 25.9,
+      "gust_kmh": 44.3,
+      "temp_c": 21.6,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "桃源區公所",
+      "rain_1h_mm": 0.0,
+      "rain_24h_mm": 9.0,
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "南投縣": {
-      "wind_station": "國三N223K",
-      "wind_kmh": 10.8,
-      "gust_kmh": 14.0,
-      "temp_c": 13.8,
-      "obs_time": "2026-12-22T00:00:00+08:00",
+      "wind_station": "凍頂茶改",
+      "wind_kmh": 5.8,
+      "gust_kmh": 10.1,
+      "temp_c": 11.7,
+      "obs_time": "2026-12-22T06:50:00+08:00",
       "rain_station": "昆陽",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 2.5,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "基隆市": {
       "wind_station": "彭佳嶼",
-      "wind_kmh": 44.6,
-      "gust_kmh": 61.9,
-      "temp_c": 15.9,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "復興國小",
+      "wind_kmh": 33.1,
+      "gust_kmh": 57.2,
+      "temp_c": 17.6,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "基隆",
       "rain_1h_mm": 0.0,
-      "rain_24h_mm": 1.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_24h_mm": 0.0,
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "嘉義縣": {
       "wind_station": "西濱S267K",
-      "wind_kmh": 13.3,
-      "gust_kmh": 19.4,
-      "temp_c": 15.9,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "大湖山",
+      "wind_kmh": 7.9,
+      "gust_kmh": 12.2,
+      "temp_c": 13.7,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "阿里山",
       "rain_1h_mm": 0.0,
-      "rain_24h_mm": 1.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_24h_mm": 0.5,
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "金門縣": {
-      "wind_station": "金門(東)",
-      "wind_kmh": 15.5,
-      "gust_kmh": 36.4,
-      "temp_c": 10.5,
-      "obs_time": "2026-12-22T00:00:00+08:00",
+      "wind_station": "金門",
+      "wind_kmh": 15.8,
+      "gust_kmh": 33.1,
+      "temp_c": 12.8,
+      "obs_time": "2026-12-22T06:50:00+08:00",
       "rain_station": "金門(東)",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "嘉義市": {
-      "wind_station": "嘉義",
-      "wind_kmh": 6.5,
-      "gust_kmh": 10.8,
-      "temp_c": 15.0,
-      "obs_time": "2026-12-22T00:00:00+08:00",
+      "wind_station": "嘉義農試",
+      "wind_kmh": 5.0,
+      "gust_kmh": 7.9,
+      "temp_c": 10.4,
+      "obs_time": "2026-12-22T06:50:00+08:00",
       "rain_station": "嘉義",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "連江縣": {
-      "wind_station": "馬祖",
-      "wind_kmh": 24.8,
-      "gust_kmh": 46.8,
-      "temp_c": 9.0,
-      "obs_time": "2026-12-22T00:00:00+08:00",
+      "wind_station": "東引",
+      "wind_kmh": 27.0,
+      "gust_kmh": 46.4,
+      "temp_c": 10.4,
+      "obs_time": "2026-12-22T06:50:00+08:00",
       "rain_station": "馬祖",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "澎湖縣": {
-      "wind_station": "東吉島",
-      "wind_kmh": 51.8,
-      "gust_kmh": 65.2,
-      "temp_c": 18.9,
-      "obs_time": "2026-12-22T00:00:00+08:00",
+      "wind_station": "吉貝",
+      "wind_kmh": 35.6,
+      "gust_kmh": 52.6,
+      "temp_c": 17.8,
+      "obs_time": "2026-12-22T06:50:00+08:00",
       "rain_station": "澎湖",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "臺北市": {
       "wind_station": "文化大學",
-      "wind_kmh": 127.4,
-      "gust_kmh": 71.6,
-      "temp_c": 13.1,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "擎天崗",
-      "rain_1h_mm": 0.5,
-      "rain_24h_mm": 3.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "wind_kmh": 182.5,
+      "gust_kmh": 55.1,
+      "temp_c": 13.9,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "鞍部",
+      "rain_1h_mm": 0.0,
+      "rain_24h_mm": 1.5,
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "屏東縣": {
       "wind_station": "恆春工作站",
-      "wind_kmh": 50.8,
-      "gust_kmh": 75.6,
-      "temp_c": 20.2,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "屏東(5)",
+      "wind_kmh": 44.3,
+      "gust_kmh": 67.3,
+      "temp_c": 20.5,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "神山",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 1.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "新竹市": {
-      "wind_station": "國三S103K",
-      "wind_kmh": 14.0,
-      "gust_kmh": 23.4,
-      "temp_c": 15.8,
-      "obs_time": "2026-12-22T00:00:00+08:00",
+      "wind_station": "國一N094K",
+      "wind_kmh": 7.9,
+      "gust_kmh": 11.5,
+      "temp_c": 13.6,
+      "obs_time": "2026-12-22T06:50:00+08:00",
       "rain_station": "新竹市東區",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "雲林縣": {
       "wind_station": "麥寮",
-      "wind_kmh": 18.0,
-      "gust_kmh": 27.0,
-      "temp_c": 15.8,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "水林",
+      "wind_kmh": 11.2,
+      "gust_kmh": 16.2,
+      "temp_c": 14.7,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "荷苞",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.5,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "宜蘭縣": {
-      "wind_station": "蘭陽分場",
-      "wind_kmh": 9.0,
-      "gust_kmh": 22.3,
-      "temp_c": 13.8,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "樟林",
-      "rain_1h_mm": 4.0,
-      "rain_24h_mm": 10.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "wind_station": "國五S047K",
+      "wind_kmh": 11.5,
+      "gust_kmh": 15.8,
+      "temp_c": 15.0,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "西帽山",
+      "rain_1h_mm": 0.5,
+      "rain_24h_mm": 11.0,
+      "rain_time": "2026-12-22T07:00:00+08:00"
     },
     "新竹縣": {
       "wind_station": "國一N077K",
-      "wind_kmh": 23.4,
-      "gust_kmh": 47.2,
-      "temp_c": 15.5,
-      "obs_time": "2026-12-22T00:00:00+08:00",
-      "rain_station": "清泉",
+      "wind_kmh": 9.4,
+      "gust_kmh": 17.3,
+      "temp_c": 12.6,
+      "obs_time": "2026-12-22T06:50:00+08:00",
+      "rain_station": "白石",
       "rain_1h_mm": 0.0,
-      "rain_24h_mm": 1.0,
-      "rain_time": "2026-12-22T00:10:00+08:00"
+      "rain_24h_mm": 0.5,
+      "rain_time": "2026-12-22T07:00:00+08:00"
     }
   },
-  "observations_updated_at": "2026-12-22T00:22:16+08:00",
+  "observations_updated_at": "2026-12-22T07:08:50+08:00",
   "freshness_policy": {
     "typhoon_and_closure_refresh_minutes": 5,
     "county_weather_refresh_minutes": 30,
