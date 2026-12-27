@@ -1,13 +1,13 @@
 {
   "schema": 6,
-  "generated_at": "2026-12-28T01:29:51+08:00",
-  "weather_updated_at": "2026-12-28T01:29:39+08:00",
+  "generated_at": "2026-12-28T05:33:05+08:00",
+  "weather_updated_at": "2026-12-28T05:32:57+08:00",
   "target_date": "2026-12-29",
   "typhoons": [],
   "jma_updated_at": "2026-11-11T14:57:20+08:00",
   "official_closures": {
     "fetch_ok": true,
-    "updated_text": "2026/12/28 01:29:14",
+    "updated_text": "2026/12/28 05:32:16",
     "no_notice": true,
     "rows": [
       {
@@ -103,6 +103,43 @@
   },
   "predictions": [
     {
+      "county": "連江縣",
+      "lat": 26.1605,
+      "lon": 119.9517,
+      "score": 24,
+      "level": "低",
+      "predicted": false,
+      "official_status": "",
+      "weather": {
+        "precip_mm": 2.7,
+        "wind_kmh": 39.4,
+        "gust_kmh": 51.2,
+        "models_used": [
+          "ECMWF",
+          "ICON",
+          "GFS"
+        ],
+        "precip_range": [
+          0.0,
+          5.0
+        ],
+        "wind_range": [
+          32.0,
+          44.5
+        ],
+        "gust_range": [
+          43.6,
+          56.5
+        ]
+      },
+      "closest_track_km": null,
+      "rain_reference_mm": 200,
+      "mountain_rain_reference_mm": null,
+      "reasons": [
+        "平均風偏強"
+      ]
+    },
+    {
       "county": "南投縣",
       "lat": 23.9609,
       "lon": 120.9719,
@@ -111,9 +148,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 0.1,
-        "wind_kmh": 6.7,
-        "gust_kmh": 17.6,
+        "precip_mm": 0.7,
+        "wind_kmh": 6.8,
+        "gust_kmh": 14.6,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -122,15 +159,15 @@
         ],
         "precip_range": [
           0.0,
-          0.3
+          1.4
         ],
         "wind_range": [
-          5.1,
+          5.5,
           9.0
         ],
         "gust_range": [
-          8.6,
-          24.1
+          9.0,
+          18.4
         ]
       },
       "closest_track_km": null,
@@ -147,9 +184,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 0.6,
+        "precip_mm": 1.2,
         "wind_kmh": 12.3,
-        "gust_kmh": 26.1,
+        "gust_kmh": 25.1,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -158,15 +195,15 @@
         ],
         "precip_range": [
           0.0,
-          1.9
+          3.6
         ],
         "wind_range": [
-          10.1,
-          14.8
+          10.8,
+          16.6
         ],
         "gust_range": [
-          18.4,
-          29.5
+          14.8,
+          30.2
         ]
       },
       "closest_track_km": null,
@@ -183,9 +220,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 0.9,
-        "wind_kmh": 16.3,
-        "gust_kmh": 33.1,
+        "precip_mm": 1.1,
+        "wind_kmh": 16.7,
+        "gust_kmh": 32.7,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -194,15 +231,15 @@
         ],
         "precip_range": [
           0.0,
-          2.7
+          3.3
         ],
         "wind_range": [
-          14.1,
-          20.2
+          13.9,
+          22.4
         ],
         "gust_range": [
-          30.6,
-          34.2
+          28.1,
+          38.2
         ]
       },
       "closest_track_km": null,
@@ -219,9 +256,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 3.9,
-        "wind_kmh": 16.5,
-        "gust_kmh": 38.2,
+        "precip_mm": 4.6,
+        "wind_kmh": 17.6,
+        "gust_kmh": 38.7,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -229,16 +266,16 @@
           "GFS"
         ],
         "precip_range": [
-          0.2,
+          0.3,
           14.0
         ],
         "wind_range": [
-          6.6,
-          20.3
+          7.9,
+          21.3
         ],
         "gust_range": [
-          31.0,
-          42.1
+          35.6,
+          40.3
         ]
       },
       "closest_track_km": null,
@@ -255,8 +292,8 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 1.6,
-        "wind_kmh": 10.9,
+        "precip_mm": 1.8,
+        "wind_kmh": 10.0,
         "gust_kmh": 18.3,
         "models_used": [
           "JMA-MSM",
@@ -265,15 +302,15 @@
           "GFS"
         ],
         "precip_range": [
-          0.0,
-          2.9
+          0.1,
+          3.0
         ],
         "wind_range": [
           5.0,
-          15.5
+          12.0
         ],
         "gust_range": [
-          7.9,
+          6.5,
           25.6
         ]
       },
@@ -292,7 +329,7 @@
       "official_status": "",
       "weather": {
         "precip_mm": 0.1,
-        "wind_kmh": 9.4,
+        "wind_kmh": 10.2,
         "gust_kmh": 18.6,
         "models_used": [
           "JMA-MSM",
@@ -302,15 +339,15 @@
         ],
         "precip_range": [
           0.0,
-          0.4
+          0.2
         ],
         "wind_range": [
-          7.7,
-          11.0
+          10.0,
+          10.9
         ],
         "gust_range": [
-          11.2,
-          22.0
+          12.2,
+          22.3
         ]
       },
       "closest_track_km": null,
@@ -327,9 +364,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 0.1,
-        "wind_kmh": 12.9,
-        "gust_kmh": 27.7,
+        "precip_mm": 2.6,
+        "wind_kmh": 13.4,
+        "gust_kmh": 26.9,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -338,15 +375,15 @@
         ],
         "precip_range": [
           0.0,
-          0.2
+          8.2
         ],
         "wind_range": [
-          10.8,
+          10.7,
           16.5
         ],
         "gust_range": [
-          26.3,
-          28.4
+          23.4,
+          31.7
         ]
       },
       "closest_track_km": null,
@@ -363,9 +400,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 0.4,
-        "wind_kmh": 14.8,
-        "gust_kmh": 24.6,
+        "precip_mm": 1.3,
+        "wind_kmh": 15.2,
+        "gust_kmh": 24.0,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -373,16 +410,16 @@
           "GFS"
         ],
         "precip_range": [
-          0.0,
-          1.0
+          0.1,
+          3.3
         ],
         "wind_range": [
           4.7,
-          19.7
+          20.8
         ],
         "gust_range": [
-          13.0,
-          32.0
+          12.6,
+          30.2
         ]
       },
       "closest_track_km": null,
@@ -399,9 +436,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 1.6,
-        "wind_kmh": 13.9,
-        "gust_kmh": 20.3,
+        "precip_mm": 2.4,
+        "wind_kmh": 13.7,
+        "gust_kmh": 20.1,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -410,15 +447,15 @@
         ],
         "precip_range": [
           0.0,
-          4.3
+          6.8
         ],
         "wind_range": [
-          5.9,
+          9.0,
           21.2
         ],
         "gust_range": [
-          11.9,
-          27.0
+          12.6,
+          24.1
         ]
       },
       "closest_track_km": null,
@@ -435,9 +472,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 0.8,
-        "wind_kmh": 13.4,
-        "gust_kmh": 20.1,
+        "precip_mm": 2.1,
+        "wind_kmh": 14.8,
+        "gust_kmh": 21.2,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -446,15 +483,15 @@
         ],
         "precip_range": [
           0.0,
-          1.7
+          5.9
         ],
         "wind_range": [
-          5.9,
+          9.8,
           20.9
         ],
         "gust_range": [
-          11.9,
-          26.6
+          12.6,
+          26.3
         ]
       },
       "closest_track_km": null,
@@ -471,9 +508,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 1.1,
-        "wind_kmh": 17.2,
-        "gust_kmh": 27.4,
+        "precip_mm": 2.3,
+        "wind_kmh": 17.0,
+        "gust_kmh": 25.8,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -482,15 +519,15 @@
         ],
         "precip_range": [
           0.0,
-          2.1
+          6.2
         ],
         "wind_range": [
-          5.4,
+          8.9,
           23.7
         ],
         "gust_range": [
-          14.8,
-          33.8
+          19.4,
+          28.8
         ]
       },
       "closest_track_km": null,
@@ -507,9 +544,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 3.6,
-        "wind_kmh": 37.1,
-        "gust_kmh": 46.5,
+        "precip_mm": 4.9,
+        "wind_kmh": 38.0,
+        "gust_kmh": 48.3,
         "models_used": [
           "ECMWF",
           "ICON",
@@ -517,15 +554,15 @@
         ],
         "precip_range": [
           1.8,
-          4.4
+          7.0
         ],
         "wind_range": [
-          27.0,
+          28.1,
           43.9
         ],
         "gust_range": [
-          39.6,
-          52.6
+          41.4,
+          54.4
         ]
       },
       "closest_track_km": null,
@@ -542,9 +579,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 0.5,
-        "wind_kmh": 10.3,
-        "gust_kmh": 21.8,
+        "precip_mm": 1.6,
+        "wind_kmh": 10.2,
+        "gust_kmh": 20.7,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -553,15 +590,15 @@
         ],
         "precip_range": [
           0.0,
-          1.3
+          4.9
         ],
         "wind_range": [
-          6.8,
+          8.1,
           13.6
         ],
         "gust_range": [
-          14.8,
-          28.4
+          18.0,
+          22.0
         ]
       },
       "closest_track_km": null,
@@ -578,9 +615,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 0.3,
-        "wind_kmh": 14.5,
-        "gust_kmh": 29.5,
+        "precip_mm": 1.1,
+        "wind_kmh": 14.6,
+        "gust_kmh": 27.4,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -588,16 +625,16 @@
           "GFS"
         ],
         "precip_range": [
-          0.0,
-          1.0
+          0.2,
+          2.7
         ],
         "wind_range": [
-          4.7,
-          18.3
+          5.0,
+          17.8
         ],
         "gust_range": [
-          11.9,
-          42.5
+          12.6,
+          37.1
         ]
       },
       "closest_track_km": null,
@@ -614,9 +651,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 0.1,
-        "wind_kmh": 15.8,
-        "gust_kmh": 34.4,
+        "precip_mm": 0.3,
+        "wind_kmh": 15.5,
+        "gust_kmh": 33.0,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -625,15 +662,15 @@
         ],
         "precip_range": [
           0.0,
-          0.4
+          0.8
         ],
         "wind_range": [
           13.3,
-          18.0
+          19.1
         ],
         "gust_range": [
-          29.5,
-          36.0
+          25.2,
+          36.7
         ]
       },
       "closest_track_km": null,
@@ -650,9 +687,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 0.4,
-        "wind_kmh": 15.2,
-        "gust_kmh": 24.5,
+        "precip_mm": 0.6,
+        "wind_kmh": 15.3,
+        "gust_kmh": 26.1,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -661,15 +698,15 @@
         ],
         "precip_range": [
           0.0,
-          0.6
+          1.1
         ],
         "wind_range": [
-          11.3,
-          18.5
+          12.0,
+          18.4
         ],
         "gust_range": [
-          19.8,
-          26.6
+          24.1,
+          27.4
         ]
       },
       "closest_track_km": null,
@@ -686,9 +723,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 1.1,
-        "wind_kmh": 8.8,
-        "gust_kmh": 14.2,
+        "precip_mm": 2.7,
+        "wind_kmh": 8.0,
+        "gust_kmh": 14.4,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -697,15 +734,15 @@
         ],
         "precip_range": [
           0.2,
-          1.7
+          5.5
         ],
         "wind_range": [
-          6.6,
+          5.5,
           10.5
         ],
         "gust_range": [
-          8.6,
-          18.4
+          9.4,
+          17.3
         ]
       },
       "closest_track_km": null,
@@ -722,9 +759,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 0.2,
-        "wind_kmh": 10.4,
-        "gust_kmh": 24.4,
+        "precip_mm": 1.9,
+        "wind_kmh": 9.8,
+        "gust_kmh": 21.9,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -733,55 +770,20 @@
         ],
         "precip_range": [
           0.0,
-          0.5
+          5.7
         ],
         "wind_range": [
-          6.3,
-          12.5
+          8.4,
+          10.7
         ],
         "gust_range": [
-          12.6,
-          31.3
+          17.3,
+          25.2
         ]
       },
       "closest_track_km": null,
       "rain_reference_mm": 350,
       "mountain_rain_reference_mm": 200,
-      "reasons": []
-    },
-    {
-      "county": "連江縣",
-      "lat": 26.1605,
-      "lon": 119.9517,
-      "score": 0,
-      "level": "低",
-      "predicted": false,
-      "official_status": "",
-      "weather": {
-        "precip_mm": 1.5,
-        "wind_kmh": 38.7,
-        "gust_kmh": 49.0,
-        "models_used": [
-          "ECMWF",
-          "ICON",
-          "GFS"
-        ],
-        "precip_range": [
-          0.0,
-          5.0
-        ],
-        "wind_range": [
-          30.8,
-          44.5
-        ],
-        "gust_range": [
-          41.0,
-          53.6
-        ]
-      },
-      "closest_track_km": null,
-      "rain_reference_mm": 200,
-      "mountain_rain_reference_mm": null,
       "reasons": []
     },
     {
@@ -793,9 +795,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 3.1,
-        "wind_kmh": 24.9,
-        "gust_kmh": 38.6,
+        "precip_mm": 4.2,
+        "wind_kmh": 25.4,
+        "gust_kmh": 37.1,
         "models_used": [
           "ECMWF",
           "ICON",
@@ -803,15 +805,15 @@
         ],
         "precip_range": [
           0.0,
-          5.2
+          6.1
         ],
         "wind_range": [
-          16.1,
+          17.6,
           31.8
         ],
         "gust_range": [
-          25.6,
-          46.4
+          24.8,
+          48.2
         ]
       },
       "closest_track_km": null,
@@ -829,8 +831,8 @@
       "official_status": "",
       "weather": {
         "precip_mm": 0.6,
-        "wind_kmh": 14.2,
-        "gust_kmh": 30.3,
+        "wind_kmh": 14.5,
+        "gust_kmh": 29.0,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -839,15 +841,15 @@
         ],
         "precip_range": [
           0.0,
-          1.8
+          1.7
         ],
         "wind_range": [
           12.6,
-          15.5
+          18.0
         ],
         "gust_range": [
-          24.5,
-          34.2
+          21.2,
+          32.0
         ]
       },
       "closest_track_km": null,
@@ -864,9 +866,9 @@
       "predicted": false,
       "official_status": "",
       "weather": {
-        "precip_mm": 0.0,
-        "wind_kmh": 15.1,
-        "gust_kmh": 27.0,
+        "precip_mm": 0.2,
+        "wind_kmh": 15.7,
+        "gust_kmh": 28.3,
         "models_used": [
           "JMA-MSM",
           "ECMWF",
@@ -875,15 +877,15 @@
         ],
         "precip_range": [
           0.0,
-          0.0
+          0.8
         ],
         "wind_range": [
-          12.3,
-          19.7
+          12.0,
+          22.0
         ],
         "gust_range": [
-          24.5,
-          27.7
+          23.0,
+          31.7
         ]
       },
       "closest_track_km": null,
@@ -929,13 +931,56 @@
       "ICON",
       "GFS"
     ],
-    "updated_at": "2026-12-28T01:29:44+08:00",
+    "updated_at": "2026-12-28T05:33:00+08:00",
     "non_typhoon": true,
     "days": [
       {
         "date": "2026-12-29",
         "day_offset": 1,
         "counties": [
+          {
+            "county": "連江縣",
+            "date": "2026-12-29",
+            "day_offset": 1,
+            "risk_score": 24,
+            "likelihood_pct": 6,
+            "confidence": "較高",
+            "model_agreement": {
+              "total": 3,
+              "agree": 3,
+              "min_score": 0,
+              "max_score": 24,
+              "band": "low"
+            },
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 2.7,
+              "wind_kmh": 39.4,
+              "gust_kmh": 51.2,
+              "models_used": [
+                "ECMWF",
+                "ICON",
+                "GFS"
+              ],
+              "precip_range": [
+                0.0,
+                5.0
+              ],
+              "wind_range": [
+                32.0,
+                44.5
+              ],
+              "gust_range": [
+                43.6,
+                56.5
+              ]
+            },
+            "closest_track_km": null,
+            "reasons": [
+              "平均風偏強"
+            ]
+          },
           {
             "county": "南投縣",
             "date": "2026-12-29",
@@ -953,9 +998,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.1,
-              "wind_kmh": 6.7,
-              "gust_kmh": 17.6,
+              "precip_mm": 0.7,
+              "wind_kmh": 6.8,
+              "gust_kmh": 14.6,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -964,15 +1009,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.3
+                1.4
               ],
               "wind_range": [
-                5.1,
+                5.5,
                 9.0
               ],
               "gust_range": [
-                8.6,
-                24.1
+                9.0,
+                18.4
               ]
             },
             "closest_track_km": null,
@@ -995,9 +1040,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.6,
+              "precip_mm": 1.2,
               "wind_kmh": 12.3,
-              "gust_kmh": 26.1,
+              "gust_kmh": 25.1,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1006,15 +1051,15 @@
               ],
               "precip_range": [
                 0.0,
-                1.9
+                3.6
               ],
               "wind_range": [
-                10.1,
-                14.8
+                10.8,
+                16.6
               ],
               "gust_range": [
-                18.4,
-                29.5
+                14.8,
+                30.2
               ]
             },
             "closest_track_km": null,
@@ -1037,9 +1082,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.9,
-              "wind_kmh": 16.3,
-              "gust_kmh": 33.1,
+              "precip_mm": 1.1,
+              "wind_kmh": 16.7,
+              "gust_kmh": 32.7,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1048,15 +1093,15 @@
               ],
               "precip_range": [
                 0.0,
-                2.7
+                3.3
               ],
               "wind_range": [
-                14.1,
-                20.2
+                13.9,
+                22.4
               ],
               "gust_range": [
-                30.6,
-                34.2
+                28.1,
+                38.2
               ]
             },
             "closest_track_km": null,
@@ -1079,9 +1124,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 3.9,
-              "wind_kmh": 16.5,
-              "gust_kmh": 38.2,
+              "precip_mm": 4.6,
+              "wind_kmh": 17.6,
+              "gust_kmh": 38.7,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1089,16 +1134,16 @@
                 "GFS"
               ],
               "precip_range": [
-                0.2,
+                0.3,
                 14.0
               ],
               "wind_range": [
-                6.6,
-                20.3
+                7.9,
+                21.3
               ],
               "gust_range": [
-                31.0,
-                42.1
+                35.6,
+                40.3
               ]
             },
             "closest_track_km": null,
@@ -1121,8 +1166,8 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 1.6,
-              "wind_kmh": 10.9,
+              "precip_mm": 1.8,
+              "wind_kmh": 10.0,
               "gust_kmh": 18.3,
               "models_used": [
                 "JMA-MSM",
@@ -1131,15 +1176,15 @@
                 "GFS"
               ],
               "precip_range": [
-                0.0,
-                2.9
+                0.1,
+                3.0
               ],
               "wind_range": [
                 5.0,
-                15.5
+                12.0
               ],
               "gust_range": [
-                7.9,
+                6.5,
                 25.6
               ]
             },
@@ -1164,7 +1209,7 @@
             "official_status": "",
             "weather": {
               "precip_mm": 0.1,
-              "wind_kmh": 9.4,
+              "wind_kmh": 10.2,
               "gust_kmh": 18.6,
               "models_used": [
                 "JMA-MSM",
@@ -1174,15 +1219,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.4
+                0.2
               ],
               "wind_range": [
-                7.7,
-                11.0
+                10.0,
+                10.9
               ],
               "gust_range": [
-                11.2,
-                22.0
+                12.2,
+                22.3
               ]
             },
             "closest_track_km": null,
@@ -1205,9 +1250,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.1,
-              "wind_kmh": 12.9,
-              "gust_kmh": 27.7,
+              "precip_mm": 2.6,
+              "wind_kmh": 13.4,
+              "gust_kmh": 26.9,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1216,15 +1261,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.2
+                8.2
               ],
               "wind_range": [
-                10.8,
+                10.7,
                 16.5
               ],
               "gust_range": [
-                26.3,
-                28.4
+                23.4,
+                31.7
               ]
             },
             "closest_track_km": null,
@@ -1247,9 +1292,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.4,
-              "wind_kmh": 14.8,
-              "gust_kmh": 24.6,
+              "precip_mm": 1.3,
+              "wind_kmh": 15.2,
+              "gust_kmh": 24.0,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1257,16 +1302,16 @@
                 "GFS"
               ],
               "precip_range": [
-                0.0,
-                1.0
+                0.1,
+                3.3
               ],
               "wind_range": [
                 4.7,
-                19.7
+                20.8
               ],
               "gust_range": [
-                13.0,
-                32.0
+                12.6,
+                30.2
               ]
             },
             "closest_track_km": null,
@@ -1289,9 +1334,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 1.6,
-              "wind_kmh": 13.9,
-              "gust_kmh": 20.3,
+              "precip_mm": 2.4,
+              "wind_kmh": 13.7,
+              "gust_kmh": 20.1,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1300,15 +1345,15 @@
               ],
               "precip_range": [
                 0.0,
-                4.3
+                6.8
               ],
               "wind_range": [
-                5.9,
+                9.0,
                 21.2
               ],
               "gust_range": [
-                11.9,
-                27.0
+                12.6,
+                24.1
               ]
             },
             "closest_track_km": null,
@@ -1331,9 +1376,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.8,
-              "wind_kmh": 13.4,
-              "gust_kmh": 20.1,
+              "precip_mm": 2.1,
+              "wind_kmh": 14.8,
+              "gust_kmh": 21.2,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1342,15 +1387,15 @@
               ],
               "precip_range": [
                 0.0,
-                1.7
+                5.9
               ],
               "wind_range": [
-                5.9,
+                9.8,
                 20.9
               ],
               "gust_range": [
-                11.9,
-                26.6
+                12.6,
+                26.3
               ]
             },
             "closest_track_km": null,
@@ -1373,9 +1418,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 1.1,
-              "wind_kmh": 17.2,
-              "gust_kmh": 27.4,
+              "precip_mm": 2.3,
+              "wind_kmh": 17.0,
+              "gust_kmh": 25.8,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1384,15 +1429,15 @@
               ],
               "precip_range": [
                 0.0,
-                2.1
+                6.2
               ],
               "wind_range": [
-                5.4,
+                8.9,
                 23.7
               ],
               "gust_range": [
-                14.8,
-                33.8
+                19.4,
+                28.8
               ]
             },
             "closest_track_km": null,
@@ -1415,9 +1460,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 3.6,
-              "wind_kmh": 37.1,
-              "gust_kmh": 46.5,
+              "precip_mm": 4.9,
+              "wind_kmh": 38.0,
+              "gust_kmh": 48.3,
               "models_used": [
                 "ECMWF",
                 "ICON",
@@ -1425,15 +1470,15 @@
               ],
               "precip_range": [
                 1.8,
-                4.4
+                7.0
               ],
               "wind_range": [
-                27.0,
+                28.1,
                 43.9
               ],
               "gust_range": [
-                39.6,
-                52.6
+                41.4,
+                54.4
               ]
             },
             "closest_track_km": null,
@@ -1456,9 +1501,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.5,
-              "wind_kmh": 10.3,
-              "gust_kmh": 21.8,
+              "precip_mm": 1.6,
+              "wind_kmh": 10.2,
+              "gust_kmh": 20.7,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1467,15 +1512,15 @@
               ],
               "precip_range": [
                 0.0,
-                1.3
+                4.9
               ],
               "wind_range": [
-                6.8,
+                8.1,
                 13.6
               ],
               "gust_range": [
-                14.8,
-                28.4
+                18.0,
+                22.0
               ]
             },
             "closest_track_km": null,
@@ -1498,9 +1543,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.3,
-              "wind_kmh": 14.5,
-              "gust_kmh": 29.5,
+              "precip_mm": 1.1,
+              "wind_kmh": 14.6,
+              "gust_kmh": 27.4,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1508,16 +1553,16 @@
                 "GFS"
               ],
               "precip_range": [
-                0.0,
-                1.0
+                0.2,
+                2.7
               ],
               "wind_range": [
-                4.7,
-                18.3
+                5.0,
+                17.8
               ],
               "gust_range": [
-                11.9,
-                42.5
+                12.6,
+                37.1
               ]
             },
             "closest_track_km": null,
@@ -1540,9 +1585,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.1,
-              "wind_kmh": 15.8,
-              "gust_kmh": 34.4,
+              "precip_mm": 0.3,
+              "wind_kmh": 15.5,
+              "gust_kmh": 33.0,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1551,15 +1596,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.4
+                0.8
               ],
               "wind_range": [
                 13.3,
-                18.0
+                19.1
               ],
               "gust_range": [
-                29.5,
-                36.0
+                25.2,
+                36.7
               ]
             },
             "closest_track_km": null,
@@ -1582,9 +1627,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.4,
-              "wind_kmh": 15.2,
-              "gust_kmh": 24.5,
+              "precip_mm": 0.6,
+              "wind_kmh": 15.3,
+              "gust_kmh": 26.1,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1593,15 +1638,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.6
+                1.1
               ],
               "wind_range": [
-                11.3,
-                18.5
+                12.0,
+                18.4
               ],
               "gust_range": [
-                19.8,
-                26.6
+                24.1,
+                27.4
               ]
             },
             "closest_track_km": null,
@@ -1624,9 +1669,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 1.1,
-              "wind_kmh": 8.8,
-              "gust_kmh": 14.2,
+              "precip_mm": 2.7,
+              "wind_kmh": 8.0,
+              "gust_kmh": 14.4,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1635,15 +1680,15 @@
               ],
               "precip_range": [
                 0.2,
-                1.7
+                5.5
               ],
               "wind_range": [
-                6.6,
+                5.5,
                 10.5
               ],
               "gust_range": [
-                8.6,
-                18.4
+                9.4,
+                17.3
               ]
             },
             "closest_track_km": null,
@@ -1666,9 +1711,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.2,
-              "wind_kmh": 10.4,
-              "gust_kmh": 24.4,
+              "precip_mm": 1.9,
+              "wind_kmh": 9.8,
+              "gust_kmh": 21.9,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1677,56 +1722,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.5
+                5.7
               ],
               "wind_range": [
-                6.3,
-                12.5
+                8.4,
+                10.7
               ],
               "gust_range": [
-                12.6,
-                31.3
-              ]
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "連江縣",
-            "date": "2026-12-29",
-            "day_offset": 1,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "較高",
-            "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 24,
-              "band": "low"
-            },
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 1.5,
-              "wind_kmh": 38.7,
-              "gust_kmh": 49.0,
-              "models_used": [
-                "ECMWF",
-                "ICON",
-                "GFS"
-              ],
-              "precip_range": [
-                0.0,
-                5.0
-              ],
-              "wind_range": [
-                30.8,
-                44.5
-              ],
-              "gust_range": [
-                41.0,
-                53.6
+                17.3,
+                25.2
               ]
             },
             "closest_track_km": null,
@@ -1749,9 +1753,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 3.1,
-              "wind_kmh": 24.9,
-              "gust_kmh": 38.6,
+              "precip_mm": 4.2,
+              "wind_kmh": 25.4,
+              "gust_kmh": 37.1,
               "models_used": [
                 "ECMWF",
                 "ICON",
@@ -1759,15 +1763,15 @@
               ],
               "precip_range": [
                 0.0,
-                5.2
+                6.1
               ],
               "wind_range": [
-                16.1,
+                17.6,
                 31.8
               ],
               "gust_range": [
-                25.6,
-                46.4
+                24.8,
+                48.2
               ]
             },
             "closest_track_km": null,
@@ -1791,8 +1795,8 @@
             "official_status": "",
             "weather": {
               "precip_mm": 0.6,
-              "wind_kmh": 14.2,
-              "gust_kmh": 30.3,
+              "wind_kmh": 14.5,
+              "gust_kmh": 29.0,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1801,15 +1805,15 @@
               ],
               "precip_range": [
                 0.0,
-                1.8
+                1.7
               ],
               "wind_range": [
                 12.6,
-                15.5
+                18.0
               ],
               "gust_range": [
-                24.5,
-                34.2
+                21.2,
+                32.0
               ]
             },
             "closest_track_km": null,
@@ -1832,9 +1836,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 15.1,
-              "gust_kmh": 27.0,
+              "precip_mm": 0.2,
+              "wind_kmh": 15.7,
+              "gust_kmh": 28.3,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1843,15 +1847,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.0
+                0.8
               ],
               "wind_range": [
-                12.3,
-                19.7
+                12.0,
+                22.0
               ],
               "gust_range": [
-                24.5,
-                27.7
+                23.0,
+                31.7
               ]
             },
             "closest_track_km": null,
@@ -1863,6 +1867,49 @@
         "date": "2026-12-30",
         "day_offset": 2,
         "counties": [
+          {
+            "county": "連江縣",
+            "date": "2026-12-30",
+            "day_offset": 2,
+            "risk_score": 24,
+            "likelihood_pct": 6,
+            "confidence": "中低",
+            "model_agreement": {
+              "total": 3,
+              "agree": 3,
+              "min_score": 0,
+              "max_score": 24,
+              "band": "low"
+            },
+            "official": false,
+            "official_status": "",
+            "weather": {
+              "precip_mm": 0.4,
+              "wind_kmh": 39.7,
+              "gust_kmh": 49.7,
+              "models_used": [
+                "ECMWF",
+                "ICON",
+                "GFS"
+              ],
+              "precip_range": [
+                0.0,
+                0.7
+              ],
+              "wind_range": [
+                31.6,
+                42.9
+              ],
+              "gust_range": [
+                42.1,
+                56.2
+              ]
+            },
+            "closest_track_km": null,
+            "reasons": [
+              "平均風偏強"
+            ]
+          },
           {
             "county": "南投縣",
             "date": "2026-12-30",
@@ -1880,9 +1927,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.1,
-              "wind_kmh": 7.9,
-              "gust_kmh": 18.8,
+              "precip_mm": 0.9,
+              "wind_kmh": 8.1,
+              "gust_kmh": 19.5,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1891,15 +1938,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.3
+                2.8
               ],
               "wind_range": [
-                6.5,
+                7.2,
                 9.2
               ],
               "gust_range": [
-                8.6,
-                23.4
+                9.0,
+                25.9
               ]
             },
             "closest_track_km": null,
@@ -1922,9 +1969,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.1,
-              "wind_kmh": 11.5,
-              "gust_kmh": 20.0,
+              "precip_mm": 0.2,
+              "wind_kmh": 11.1,
+              "gust_kmh": 20.1,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1933,15 +1980,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.2
+                0.5
               ],
               "wind_range": [
-                10.5,
+                9.9,
                 12.7
               ],
               "gust_range": [
-                11.5,
-                24.5
+                12.2,
+                24.8
               ]
             },
             "closest_track_km": null,
@@ -1965,8 +2012,8 @@
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 14.3,
-              "gust_kmh": 27.8,
+              "wind_kmh": 14.4,
+              "gust_kmh": 28.1,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -1975,15 +2022,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.1
+                0.0
               ],
               "wind_range": [
-                13.0,
+                13.3,
                 17.4
               ],
               "gust_range": [
-                23.0,
-                32.0
+                22.0,
+                32.4
               ]
             },
             "closest_track_km": null,
@@ -2006,9 +2053,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.8,
-              "wind_kmh": 14.1,
-              "gust_kmh": 32.6,
+              "precip_mm": 0.4,
+              "wind_kmh": 14.0,
+              "gust_kmh": 30.1,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2017,15 +2064,15 @@
               ],
               "precip_range": [
                 0.0,
-                2.3
+                1.2
               ],
               "wind_range": [
-                6.8,
+                8.2,
                 18.0
               ],
               "gust_range": [
-                23.0,
-                38.2
+                26.6,
+                38.5
               ]
             },
             "closest_track_km": null,
@@ -2049,8 +2096,8 @@
             "official_status": "",
             "weather": {
               "precip_mm": 0.7,
-              "wind_kmh": 11.8,
-              "gust_kmh": 18.3,
+              "wind_kmh": 12.1,
+              "gust_kmh": 18.8,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2062,12 +2109,12 @@
                 1.9
               ],
               "wind_range": [
-                7.2,
+                6.3,
                 17.3
               ],
               "gust_range": [
                 8.3,
-                25.2
+                27.0
               ]
             },
             "closest_track_km": null,
@@ -2092,7 +2139,7 @@
             "weather": {
               "precip_mm": 0.0,
               "wind_kmh": 8.8,
-              "gust_kmh": 19.3,
+              "gust_kmh": 18.7,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2108,8 +2155,8 @@
                 11.7
               ],
               "gust_range": [
-                10.1,
-                24.1
+                7.9,
+                23.0
               ]
             },
             "closest_track_km": null,
@@ -2132,9 +2179,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.1,
-              "wind_kmh": 12.5,
-              "gust_kmh": 26.1,
+              "precip_mm": 0.0,
+              "wind_kmh": 12.7,
+              "gust_kmh": 25.8,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2143,15 +2190,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.2
+                0.1
               ],
               "wind_range": [
-                9.8,
-                14.7
+                9.6,
+                15.3
               ],
               "gust_range": [
-                19.1,
-                28.8
+                16.2,
+                30.6
               ]
             },
             "closest_track_km": null,
@@ -2174,9 +2221,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.3,
-              "wind_kmh": 14.0,
-              "gust_kmh": 21.4,
+              "precip_mm": 0.0,
+              "wind_kmh": 14.2,
+              "gust_kmh": 23.2,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2185,15 +2232,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.8
+                0.1
               ],
               "wind_range": [
-                8.4,
+                9.2,
                 19.1
               ],
               "gust_range": [
                 10.4,
-                27.0
+                29.5
               ]
             },
             "closest_track_km": null,
@@ -2216,9 +2263,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.4,
-              "wind_kmh": 12.5,
-              "gust_kmh": 22.5,
+              "precip_mm": 0.1,
+              "wind_kmh": 13.1,
+              "gust_kmh": 24.2,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2227,15 +2274,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.9
+                0.4
               ],
               "wind_range": [
-                10.2,
+                11.8,
                 15.6
               ],
               "gust_range": [
-                11.2,
-                27.0
+                10.8,
+                30.2
               ]
             },
             "closest_track_km": null,
@@ -2258,9 +2305,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.3,
-              "wind_kmh": 11.4,
-              "gust_kmh": 23.7,
+              "precip_mm": 0.1,
+              "wind_kmh": 12.2,
+              "gust_kmh": 26.2,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2269,15 +2316,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.6
+                0.4
               ],
               "wind_range": [
                 10.5,
                 14.3
               ],
               "gust_range": [
-                11.2,
-                29.5
+                10.8,
+                34.2
               ]
             },
             "closest_track_km": null,
@@ -2300,9 +2347,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.5,
-              "wind_kmh": 17.2,
-              "gust_kmh": 24.5,
+              "precip_mm": 0.2,
+              "wind_kmh": 16.2,
+              "gust_kmh": 22.7,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2311,15 +2358,15 @@
               ],
               "precip_range": [
                 0.0,
-                1.3
+                0.5
               ],
               "wind_range": [
-                9.5,
+                10.8,
                 23.9
               ],
               "gust_range": [
                 13.0,
-                32.0
+                26.3
               ]
             },
             "closest_track_km": null,
@@ -2342,9 +2389,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.2,
+              "precip_mm": 0.3,
               "wind_kmh": 32.4,
-              "gust_kmh": 39.7,
+              "gust_kmh": 41.3,
               "models_used": [
                 "ECMWF",
                 "ICON",
@@ -2355,12 +2402,12 @@
                 0.9
               ],
               "wind_range": [
-                26.7,
+                27.9,
                 41.6
               ],
               "gust_range": [
-                38.5,
-                40.7
+                39.2,
+                42.8
               ]
             },
             "closest_track_km": null,
@@ -2383,9 +2430,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 1.7,
-              "wind_kmh": 8.8,
-              "gust_kmh": 15.4,
+              "precip_mm": 0.1,
+              "wind_kmh": 9.1,
+              "gust_kmh": 16.6,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2394,15 +2441,15 @@
               ],
               "precip_range": [
                 0.0,
-                5.4
+                0.1
               ],
               "wind_range": [
-                5.8,
+                5.7,
                 12.6
               ],
               "gust_range": [
-                10.1,
-                18.4
+                7.9,
+                22.3
               ]
             },
             "closest_track_km": null,
@@ -2425,9 +2472,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.3,
-              "wind_kmh": 12.9,
-              "gust_kmh": 24.7,
+              "precip_mm": 0.0,
+              "wind_kmh": 13.2,
+              "gust_kmh": 26.3,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2436,15 +2483,15 @@
               ],
               "precip_range": [
                 0.0,
-                1.0
+                0.1
               ],
               "wind_range": [
-                8.2,
+                8.8,
                 14.8
               ],
               "gust_range": [
                 10.4,
-                32.4
+                35.3
               ]
             },
             "closest_track_km": null,
@@ -2468,8 +2515,8 @@
             "official_status": "",
             "weather": {
               "precip_mm": 0.0,
-              "wind_kmh": 11.7,
-              "gust_kmh": 27.8,
+              "wind_kmh": 12.4,
+              "gust_kmh": 28.6,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2482,11 +2529,11 @@
               ],
               "wind_range": [
                 9.7,
-                13.8
+                14.8
               ],
               "gust_range": [
-                22.7,
-                30.2
+                18.0,
+                34.9
               ]
             },
             "closest_track_km": null,
@@ -2509,9 +2556,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.7,
-              "wind_kmh": 12.2,
-              "gust_kmh": 18.2,
+              "precip_mm": 0.6,
+              "wind_kmh": 12.1,
+              "gust_kmh": 19.7,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2523,12 +2570,12 @@
                 1.5
               ],
               "wind_range": [
-                8.1,
+                8.0,
                 15.5
               ],
               "gust_range": [
-                13.0,
-                22.7
+                15.8,
+                23.4
               ]
             },
             "closest_track_km": null,
@@ -2551,9 +2598,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.7,
-              "wind_kmh": 9.3,
-              "gust_kmh": 15.3,
+              "precip_mm": 1.0,
+              "wind_kmh": 9.1,
+              "gust_kmh": 14.1,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2561,16 +2608,16 @@
                 "GFS"
               ],
               "precip_range": [
-                0.0,
+                0.3,
                 1.6
               ],
               "wind_range": [
-                3.9,
+                4.2,
                 14.5
               ],
               "gust_range": [
-                9.7,
-                18.0
+                7.6,
+                18.7
               ]
             },
             "closest_track_km": null,
@@ -2594,8 +2641,8 @@
             "official_status": "",
             "weather": {
               "precip_mm": 0.2,
-              "wind_kmh": 10.6,
-              "gust_kmh": 25.0,
+              "wind_kmh": 11.1,
+              "gust_kmh": 26.3,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2604,56 +2651,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.5
+                0.9
               ],
               "wind_range": [
-                9.8,
-                11.3
+                10.4,
+                12.1
               ],
               "gust_range": [
-                18.0,
-                28.8
-              ]
-            },
-            "closest_track_km": null,
-            "reasons": []
-          },
-          {
-            "county": "連江縣",
-            "date": "2026-12-30",
-            "day_offset": 2,
-            "risk_score": 0,
-            "likelihood_pct": 2,
-            "confidence": "中低",
-            "model_agreement": {
-              "total": 3,
-              "agree": 3,
-              "min_score": 0,
-              "max_score": 24,
-              "band": "low"
-            },
-            "official": false,
-            "official_status": "",
-            "weather": {
-              "precip_mm": 1.1,
-              "wind_kmh": 38.4,
-              "gust_kmh": 49.0,
-              "models_used": [
-                "ECMWF",
-                "ICON",
-                "GFS"
-              ],
-              "precip_range": [
-                0.0,
-                1.9
-              ],
-              "wind_range": [
-                30.2,
-                42.6
-              ],
-              "gust_range": [
-                42.8,
-                55.1
+                16.6,
+                31.0
               ]
             },
             "closest_track_km": null,
@@ -2676,9 +2682,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 1.3,
-              "wind_kmh": 22.7,
-              "gust_kmh": 35.4,
+              "precip_mm": 0.7,
+              "wind_kmh": 22.1,
+              "gust_kmh": 32.9,
               "models_used": [
                 "ECMWF",
                 "ICON",
@@ -2686,15 +2692,15 @@
               ],
               "precip_range": [
                 0.0,
-                2.5
+                1.2
               ],
               "wind_range": [
-                15.3,
+                17.1,
                 26.0
               ],
               "gust_range": [
-                25.6,
-                45.4
+                19.4,
+                42.1
               ]
             },
             "closest_track_km": null,
@@ -2717,9 +2723,9 @@
             "official": false,
             "official_status": "",
             "weather": {
-              "precip_mm": 0.0,
-              "wind_kmh": 12.8,
-              "gust_kmh": 24.8,
+              "precip_mm": 0.1,
+              "wind_kmh": 12.7,
+              "gust_kmh": 24.7,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2728,15 +2734,15 @@
               ],
               "precip_range": [
                 0.0,
-                0.0
+                0.3
               ],
               "wind_range": [
-                11.6,
+                11.0,
                 14.4
               ],
               "gust_range": [
-                15.8,
-                30.2
+                16.2,
+                29.2
               ]
             },
             "closest_track_km": null,
@@ -2761,7 +2767,7 @@
             "weather": {
               "precip_mm": 0.0,
               "wind_kmh": 13.3,
-              "gust_kmh": 23.9,
+              "gust_kmh": 23.0,
               "models_used": [
                 "JMA-MSM",
                 "ECMWF",
@@ -2774,10 +2780,10 @@
               ],
               "wind_range": [
                 10.3,
-                18.2
+                18.3
               ],
               "gust_range": [
-                19.4,
+                15.1,
                 25.9
               ]
             },
@@ -2788,28 +2794,12 @@
       }
     ],
     "note": "模型估計可能性採 4 模式加權系集（JMA-MSM／ECMWF／ICON／GFS）與逐小時內插颱風路徑距離，套用原本停班停課參考門檻公式產生，並非經歷史樣本校準的統計機率。",
-    "rescored_at": "2026-12-28T01:29:51+08:00"
+    "rescored_at": "2026-12-28T05:33:05+08:00"
   },
   "typhoon_updated_at": "2026-11-11T14:57:20+08:00",
   "typhoon_source": "中央氣象署 W-C0034-005",
   "hazards": {
-    "臺中市": [
-      {
-        "label": "陸上強風特報",
-        "phenomena": "陸上強風",
-        "significance": "特報",
-        "end_time": "2026-12-28T23:00:00+08:00"
-      }
-    ],
     "屏東縣": [
-      {
-        "label": "陸上強風特報",
-        "phenomena": "陸上強風",
-        "significance": "特報",
-        "end_time": "2026-12-28T23:00:00+08:00"
-      }
-    ],
-    "臺東縣": [
       {
         "label": "陸上強風特報",
         "phenomena": "陸上強風",
@@ -2826,252 +2816,252 @@
       }
     ]
   },
-  "hazards_updated_at": "2026-12-27T22:27:16+08:00",
+  "hazards_updated_at": "2026-12-28T04:31:15+08:00",
   "observations": {
     "臺中市": {
       "wind_station": "國三S168K",
-      "wind_kmh": 25.9,
-      "gust_kmh": 43.6,
-      "temp_c": 10.6,
-      "obs_time": "2026-12-28T01:10:00+08:00",
-      "rain_station": "小雪山天池",
+      "wind_kmh": 13.0,
+      "gust_kmh": 18.7,
+      "temp_c": 11.0,
+      "obs_time": "2026-12-28T05:20:00+08:00",
+      "rain_station": "水利署雪嶺",
       "rain_1h_mm": 0.0,
-      "rain_24h_mm": 5.5,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_24h_mm": 6.0,
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "臺南市": {
       "wind_station": "西濱N304K",
-      "wind_kmh": 26.3,
-      "gust_kmh": 34.9,
-      "temp_c": 12.7,
-      "obs_time": "2026-12-28T01:10:00+08:00",
-      "rain_station": "玉井",
+      "wind_kmh": 21.2,
+      "gust_kmh": 29.5,
+      "temp_c": 12.0,
+      "obs_time": "2026-12-28T05:20:00+08:00",
+      "rain_station": "永康",
       "rain_1h_mm": 0.0,
-      "rain_24h_mm": 4.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_24h_mm": 0.5,
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "桃園市": {
-      "wind_station": "西濱S023K",
-      "wind_kmh": 36.7,
-      "gust_kmh": 45.0,
-      "temp_c": 12.5,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_station": "國三N063K",
+      "wind_kmh": 14.4,
+      "gust_kmh": 30.6,
+      "temp_c": 10.9,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "拉拉山",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 2.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "臺東縣": {
       "wind_station": "蘭嶼",
-      "wind_kmh": 33.5,
-      "gust_kmh": 60.1,
-      "temp_c": 16.0,
-      "obs_time": "2026-12-28T01:10:00+08:00",
-      "rain_station": "利嘉林道",
-      "rain_1h_mm": 0.0,
-      "rain_24h_mm": 3.5,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "wind_kmh": 25.2,
+      "gust_kmh": 54.0,
+      "temp_c": 16.3,
+      "obs_time": "2026-12-28T05:20:00+08:00",
+      "rain_station": "牛頭山",
+      "rain_1h_mm": 0.5,
+      "rain_24h_mm": 8.0,
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "新北市": {
-      "wind_station": "西濱N000K",
-      "wind_kmh": 18.0,
-      "gust_kmh": 27.4,
-      "temp_c": 11.9,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_station": "國三N046K",
+      "wind_kmh": 19.1,
+      "gust_kmh": 34.6,
+      "temp_c": 12.4,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "新北",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.5,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "彰化縣": {
       "wind_station": "西濱S173K",
-      "wind_kmh": 33.8,
-      "gust_kmh": 53.3,
+      "wind_kmh": 20.5,
+      "gust_kmh": 30.6,
       "temp_c": 12.1,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "彰師大",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "花蓮縣": {
       "wind_station": "六十石",
-      "wind_kmh": 12.2,
-      "gust_kmh": 16.2,
-      "temp_c": 7.5,
-      "obs_time": "2026-12-28T01:10:00+08:00",
-      "rain_station": "秀林",
-      "rain_1h_mm": 1.0,
-      "rain_24h_mm": 3.5,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "wind_kmh": 11.9,
+      "gust_kmh": 18.7,
+      "temp_c": 7.9,
+      "obs_time": "2026-12-28T05:20:00+08:00",
+      "rain_station": "光復林道16K",
+      "rain_1h_mm": 0.0,
+      "rain_24h_mm": 5.0,
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "苗栗縣": {
-      "wind_station": "西濱S129K",
-      "wind_kmh": 28.8,
-      "gust_kmh": 43.2,
-      "temp_c": 12.0,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_station": "三義",
+      "wind_kmh": 15.1,
+      "gust_kmh": 24.8,
+      "temp_c": 7.7,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "觀霧分站",
       "rain_1h_mm": 0.0,
-      "rain_24h_mm": 1.5,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_24h_mm": 2.0,
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "高雄市": {
       "wind_station": "東沙島",
-      "wind_kmh": 29.2,
-      "gust_kmh": 42.5,
-      "temp_c": 19.2,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_kmh": 31.0,
+      "gust_kmh": 47.9,
+      "temp_c": 18.5,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "南天池",
-      "rain_1h_mm": 0.0,
-      "rain_24h_mm": 19.5,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_1h_mm": 0.5,
+      "rain_24h_mm": 12.0,
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "南投縣": {
-      "wind_station": "國姓南港",
-      "wind_kmh": 7.6,
-      "gust_kmh": 11.5,
-      "temp_c": 8.6,
-      "obs_time": "2026-12-28T01:10:00+08:00",
-      "rain_station": "翠峰",
+      "wind_station": "國三N223K",
+      "wind_kmh": 6.5,
+      "gust_kmh": 9.4,
+      "temp_c": 11.1,
+      "obs_time": "2026-12-28T05:20:00+08:00",
+      "rain_station": "鹿林山",
       "rain_1h_mm": 0.5,
-      "rain_24h_mm": 6.5,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_24h_mm": 5.5,
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "基隆市": {
       "wind_station": "彭佳嶼",
-      "wind_kmh": 17.3,
-      "gust_kmh": 29.9,
-      "temp_c": 11.0,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_kmh": 20.2,
+      "gust_kmh": 31.3,
+      "temp_c": 12.0,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "基隆",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "嘉義縣": {
-      "wind_station": "西濱S257K",
-      "wind_kmh": 13.3,
-      "gust_kmh": 28.4,
-      "temp_c": 12.5,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_station": "西濱S267K",
+      "wind_kmh": 16.2,
+      "gust_kmh": 23.0,
+      "temp_c": 12.1,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "陳厝寮",
       "rain_1h_mm": 0.0,
-      "rain_24h_mm": 4.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_24h_mm": 3.5,
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "金門縣": {
-      "wind_station": "金門",
-      "wind_kmh": 16.2,
-      "gust_kmh": 33.8,
-      "temp_c": 8.1,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_station": "金門(東)",
+      "wind_kmh": 14.0,
+      "gust_kmh": 32.4,
+      "temp_c": 8.3,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "金門(東)",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "嘉義市": {
       "wind_station": "嘉義",
-      "wind_kmh": 10.8,
-      "gust_kmh": 16.6,
-      "temp_c": 11.6,
-      "obs_time": "2026-12-28T01:10:00+08:00",
-      "rain_station": "農試嘉義分所",
+      "wind_kmh": 7.9,
+      "gust_kmh": 13.7,
+      "temp_c": 11.7,
+      "obs_time": "2026-12-28T05:20:00+08:00",
+      "rain_station": "嘉義",
       "rain_1h_mm": 0.0,
-      "rain_24h_mm": 1.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_24h_mm": 0.0,
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "連江縣": {
-      "wind_station": "東引",
-      "wind_kmh": 13.0,
-      "gust_kmh": 20.2,
-      "temp_c": 8.6,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_station": "馬祖",
+      "wind_kmh": 10.1,
+      "gust_kmh": 24.8,
+      "temp_c": 7.2,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "馬祖",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "澎湖縣": {
       "wind_station": "東吉島",
-      "wind_kmh": 46.1,
-      "gust_kmh": 61.9,
-      "temp_c": 15.8,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_kmh": 45.4,
+      "gust_kmh": 59.0,
+      "temp_c": 16.4,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "澎湖",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "臺北市": {
       "wind_station": "文化大學",
-      "wind_kmh": 19.4,
-      "gust_kmh": 43.6,
-      "temp_c": 9.2,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_kmh": 150.5,
+      "gust_kmh": 41.4,
+      "temp_c": 9.4,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "陽明山",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "屏東縣": {
-      "wind_station": "恆春",
-      "wind_kmh": 21.6,
-      "gust_kmh": 45.7,
-      "temp_c": 18.2,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_station": "恆春工作站",
+      "wind_kmh": 42.8,
+      "gust_kmh": 65.5,
+      "temp_c": 18.8,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "佳樂水",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 2.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "新竹市": {
-      "wind_station": "國三S103K",
-      "wind_kmh": 13.3,
-      "gust_kmh": 27.7,
-      "temp_c": 11.1,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_station": "國一N094K",
+      "wind_kmh": 11.2,
+      "gust_kmh": 18.0,
+      "temp_c": 12.0,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "新竹市東區",
       "rain_1h_mm": 0.0,
       "rain_24h_mm": 0.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "雲林縣": {
       "wind_station": "麥寮",
-      "wind_kmh": 21.6,
-      "gust_kmh": 39.6,
-      "temp_c": 12.5,
-      "obs_time": "2026-12-28T01:10:00+08:00",
-      "rain_station": "草嶺(2)",
+      "wind_kmh": 19.8,
+      "gust_kmh": 35.3,
+      "temp_c": 13.2,
+      "obs_time": "2026-12-28T05:20:00+08:00",
+      "rain_station": "草嶺",
       "rain_1h_mm": 0.0,
-      "rain_24h_mm": 3.0,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_24h_mm": 0.5,
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "宜蘭縣": {
       "wind_station": "國五S041K",
-      "wind_kmh": 15.1,
-      "gust_kmh": 19.8,
-      "temp_c": 12.1,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_kmh": 13.3,
+      "gust_kmh": 17.3,
+      "temp_c": 12.5,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "太平山",
       "rain_1h_mm": 0.5,
-      "rain_24h_mm": 14.5,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_24h_mm": 16.5,
+      "rain_time": "2026-12-28T05:20:00+08:00"
     },
     "新竹縣": {
-      "wind_station": "國一S082K",
-      "wind_kmh": 14.4,
-      "gust_kmh": 30.6,
-      "temp_c": 11.0,
-      "obs_time": "2026-12-28T01:10:00+08:00",
+      "wind_station": "西濱N066K",
+      "wind_kmh": 14.8,
+      "gust_kmh": 26.6,
+      "temp_c": 12.4,
+      "obs_time": "2026-12-28T05:20:00+08:00",
       "rain_station": "樂山林道6k",
-      "rain_1h_mm": 0.0,
-      "rain_24h_mm": 1.5,
-      "rain_time": "2026-12-28T01:20:00+08:00"
+      "rain_1h_mm": 0.5,
+      "rain_24h_mm": 2.0,
+      "rain_time": "2026-12-28T05:20:00+08:00"
     }
   },
-  "observations_updated_at": "2026-12-28T01:29:47+08:00",
+  "observations_updated_at": "2026-12-28T05:33:02+08:00",
   "freshness_policy": {
     "typhoon_and_closure_refresh_minutes": 5,
     "county_weather_refresh_minutes": 30,
